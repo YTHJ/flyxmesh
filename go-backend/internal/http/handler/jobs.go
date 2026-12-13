@@ -25,7 +25,7 @@ func (h *Handler) StartBackgroundJobs() {
 	h.jobsCancel = cancel
 	h.jobsCtx = ctx
 	h.jobsStarted = true
-	h.jobsWG.Add(15)
+	h.jobsWG.Add(16)
 	// [CUSTOM:static-proxy] START
 	h.jobsWG.Add(1)
 	// [CUSTOM:static-proxy] END
@@ -36,6 +36,7 @@ func (h *Handler) StartBackgroundJobs() {
 	go h.runMetricsIngestion(ctx)
 	go h.runHealthChecks(ctx)
 	go h.runTunnelQualityProber(ctx)
+	go h.runEntryFailoverLoop(ctx)
 	go h.runNftablesTrafficCollectLoop(ctx)
 	go h.runFederationCleanupRetryLoop(ctx)
 	go h.runKernelStatusLoop(ctx)

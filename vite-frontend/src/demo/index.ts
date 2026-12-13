@@ -279,6 +279,10 @@ async function answer(config: InternalAxiosRequestConfig) {
     };
   }
 
+  if (bare === "tunnel/entry-failover/get") {
+    return { code: 0, msg: "", data: { enabled: false }, ts: Date.now() };
+  }
+
   if (bare === "node/install") {
     const recorded = fixtures.admin["system/version"]?.[0]?.res.data as
       | { currentVersion?: string }

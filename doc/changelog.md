@@ -4,6 +4,15 @@
 
 面板、节点和客户端均在 [FlyxMesh 发布页](https://github.com/iabap/flyxmesh/releases)下载。3.11.1 及更早的面板版本可查阅 [FLYX 历史发布](https://github.com/kure29/flyx/releases)。
 
+## 3.12.2
+
+2026-12-13
+
+- 多入口隧道支持按健康检查结果自动切换 Cloudflare DNS 记录，需手动开启。见[入口自动切换](./guide/forward.md#入口自动切换)。
+- 自动分配入站端口时遵循服务器的可用端口范围。Mihomo 订阅支持 VLESS XHTTP 和 Snell v1–v6，Stash 和 Shadowrocket 继续过滤不兼容项。
+- 修复节点流量统计异常峰值、手机网页工具栏错位及下拉菜单遮挡问题。
+- **升级** 节点侧的流量采集、TCP 调优、多路复用重连与 TLS 握手修复需同步更新 Agent。
+
 ## 3.12.1
 
 2026-12-12

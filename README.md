@@ -46,11 +46,11 @@
 
 ---
 
-## 面板和节点 3.12.1
+## 面板和节点 3.12.2
 
-[下载 3.12.1](https://github.com/iabap/flyxmesh/releases/tag/3.12.1) · [安装指南](https://iabap.github.io/flyxmesh/guide/install) · [升级指南](https://iabap.github.io/flyxmesh/guide/upgrade)
+[下载 3.12.2](https://github.com/iabap/flyxmesh/releases/tag/3.12.2) · [安装指南](https://iabap.github.io/flyxmesh/guide/install) · [升级指南](https://iabap.github.io/flyxmesh/guide/upgrade)
 
-智能分流的 AI、GitHub 等服务组可以单独选择具体线路。升级后刷新订阅即可使用。桌面端 v1.3.9 修复了 Xray 后台故障切换覆盖手选线路的问题，并补全台湾线路图标。从 3.12.0 升级无需更新节点 Agent。
+多入口隧道可启用 Cloudflare DNS 故障切换，自动分配入站端口时遵循服务器端口范围。Mihomo 订阅支持 VLESS XHTTP 和 Snell v1–v6。请同步更新节点 Agent，以获得流量采集、多路复用重连和 TLS 握手修复。
 
 ## FlyxMesh 客户端下载
 
@@ -66,11 +66,11 @@
 
 ## ✨ 核心特性
 
-- **多内核一键建节点与 443 端口复用**：按服务器安装与管理 **Xray**、**sing-box**、**Snell v4 / v5**、**Mieru (`mita`)**（双列内核卡片、一键终端日志与重启、紧凑分段式 Agent 安装命令）；内置 VLESS Reality（支持后量子与 `xver`）、Hysteria2（端口跳跃 / Salamander 混淆）、TUIC、AnyTLS、NaïveProxy、ShadowTLS、Shadowsocks / SS2022、Mieru 等开箱即用模板；支持同端口 TCP/UDP 共存、入站分享端口覆盖及 **Agent 原生 TCP SNI 443 端口复用**（多协议与面板 HTTPS 共用 443，支持通配符 SNI、默认回落与热更新）
+- **多内核一键建节点与 443 端口复用**：按服务器安装与管理 **Xray**、**sing-box**、**Snell v4 / v5 / v6**、**Mieru (`mita`)**（双列内核卡片、一键终端日志与重启、紧凑分段式 Agent 安装命令）；内置 VLESS Reality（支持后量子与 `xver`）、VLESS XHTTP、Hysteria2（端口跳跃 / Salamander 混淆）、TUIC、AnyTLS、NaïveProxy、ShadowTLS、Shadowsocks / SS2022、Mieru 等开箱即用模板；支持按服务器端口范围自动分配入站端口、同端口 TCP/UDP 共存、入站分享端口覆盖及 **Agent 原生 TCP SNI 443 端口复用**（多协议与面板 HTTPS 共用 443，支持通配符 SNI、默认回落与热更新）
 - **证书自动管理**：支持自签证书、本地证书文件，或由 sing-box 自动申请与续期（ACME HTTP / Cloudflare / 阿里云 DNS 验证）
-- **灵活中转与流量转发**：支持 TCP / UDP 端口转发、加密隧道转发与多跳链路（如 前置 → IX → 落地），内置 GOST / realm / nftables 转发引擎，支持入站白名单、Proxy Protocol 透传真实 IP、中转与转发规则双向同步及按规则上下行统计
+- **灵活中转与流量转发**：支持 TCP / UDP 端口转发、加密隧道转发、多跳链路（如 前置 → IX → 落地）与**多入口 DNS 自动切换**（Cloudflare A 记录健康探测与故障切换），内置 GOST / realm / nftables 转发引擎，支持入站白名单、Proxy Protocol 透传真实 IP、中转与转发规则双向同步及按规则上下行统计
 - **外部节点与订阅源导入**：粘贴分享链接、Clash / sing-box / Surge 配置或远程订阅 URL，外部节点同样可对接中转、参与编排与分发
-- **Sub-Store 风格订阅与防分享控制**：通过「节点组」统一挑选、过滤、去重、改名、脚本加工，支持**独立勾选落地直连与中转线路**；订阅支持**独立订阅分组、自定义标签、置顶、多维筛选排序、到期分级预警、拖拽排序、一键克隆与批量启停 / 续期 / 设分组 / 重置流量 / 标签管理**；支持分享订阅独立凭据、流量限额与到期断开（Xray Shadowsocks / SS2022 支持按订阅独立密码与计量），以及**跨节点同时在线 IP 限制（告警 / 临时暂停自动恢复 / 自动停用）与 24 小时拉取记录审计及拉取 IP 上限**
+- **Sub-Store 风格订阅与防分享控制**：通过「节点组」统一挑选、过滤、去重、改名、脚本加工，支持**独立勾选落地直连与中转线路**及**链式代理中转自动测速**；订阅支持**独立订阅分组、自定义标签、置顶、多维筛选排序、到期分级预警、拖拽排序、一键克隆与批量启停 / 续期 / 设分组 / 重置流量 / 标签管理**；支持分享订阅独立凭据、流量限额与到期断开（Xray Shadowsocks / SS2022 支持按订阅独立密码与计量），以及**跨节点同时在线 IP 限制（告警 / 临时暂停自动恢复 / 自动停用）与 24 小时拉取记录审计及拉取 IP 上限**
 - **轻量多用户管理**：管理员可创建普通用户并分别分配中转隧道额度（流量上限、每月重置日、规则数上限、到期日）与关联订阅（中转与订阅额度分开计算）；普通用户登录后仅见精简门户（转发与我的订阅），超额/到期自动暂停、重置后自动恢复
 - **延迟监控与三网回程**：定时检测服务器至电信 / 联通 / 移动节点延迟与丢包，自动识别 CN2 GIA / 9929 / CMIN2 等回程路由，提供趋势图与 Telegram / Webhook 异常告警
 - **公开状态页与联邦共享**：内置免登录状态页（支持自定义主题，不暴露 IP 与协议细节）；支持跨面板联邦共享服务器端口与流量配额
@@ -82,7 +82,7 @@
 
 | 维度 | 支持范围 |
 | --- | --- |
-| **代理内核** | Xray-core · sing-box · Snell v4 / v5 · Mieru (`mita`) |
+| **代理内核** | Xray-core · sing-box · Snell v4 / v5 / v6 · Mieru (`mita`) |
 | **节点协议** | VLESS (Reality / Vision / WS / gRPC / xHTTP) · VMess · Trojan · Shadowsocks / SS2022 · Hysteria2 (端口跳跃 / Salamander) · TUIC · AnyTLS · NaïveProxy · ShadowTLS · Snell · Mieru |
 | **转发与复用** | GOST（TCP / UDP / TLS / WS / WSS / mTLS 隧道）· realm · nftables · Agent 原生 443 TCP SNI 复用 |
 | **订阅格式** | 自动识别客户端：Clash / Mihomo · sing-box · Surge · Stash · Shadowrocket · Loon · Quantumult X · 通用 Base64（支持自定义模板） |

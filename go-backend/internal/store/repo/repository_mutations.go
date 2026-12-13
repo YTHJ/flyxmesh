@@ -246,6 +246,9 @@ func (r *Repository) DeleteNodeCascade(nodeID int64) error {
 		if err := tx.Where("node_id = ?", nodeID).Delete(&model.NodeTraffic{}).Error; err != nil {
 			return err
 		}
+		if err := tx.Where("node_id = ?", nodeID).Delete(&model.NodeTrafficBaseline{}).Error; err != nil {
+			return err
+		}
 		return tx.Where("id = ?", nodeID).Delete(&model.Node{}).Error
 	})
 }
@@ -507,6 +510,9 @@ func (r *Repository) DeleteTunnelCascade(tunnelID int64) error {
 		if err := tx.Where("tunnel_id = ?", tunnelID).Delete(&model.FederationTunnelBinding{}).Error; err != nil {
 			return err
 		}
+		if err := tx.Delete(&model.TunnelEntryFailover{}, "tunnel_id = ?", tunnelID).Error; err != nil {
+			return err
+		}
 		return tx.Where("id = ?", tunnelID).Delete(&model.Tunnel{}).Error
 	})
 }
@@ -671,6 +677,10 @@ func (r *Repository) RollbackForwardFields(id, userID int64, userName, name stri
 }
 
 func (r *Repository) GetUsedPortsOnNodeAsMap(nodeID int64) (map[int]bool, error) {
+	return r.GetUsedPortsOnNodeExcludingInbound(nodeID, 0)
+}
+
+func (r *Repository) GetUsedPortsOnNodeExcludingInbound(nodeID, excludeInboundID int64) (map[int]bool, error) {
 	if r == nil || r.db == nil {
 		return nil, errors.New("repository not initialized")
 	}
@@ -689,7 +699,7 @@ func (r *Repository) GetUsedPortsOnNodeAsMap(nodeID int64) (map[int]bool, error)
 	for _, p := range chainPorts {
 		used[p] = true
 	}
-	inboundPorts, err := listNodeInboundPortsTx(r.db, nodeID, 0)
+	inboundPorts, err := listNodeInboundPortsTx(r.db, nodeID, excludeInboundID)
 	if err != nil {
 		return nil, err
 	}
