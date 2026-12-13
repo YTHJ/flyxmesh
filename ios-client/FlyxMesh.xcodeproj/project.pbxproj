@@ -47,6 +47,12 @@
 			"path" = "Theme/FlyxBrandMark.swift";
 			"sourceTree" = "<group>";
 		};
+		B43963A7A11016E446EABC31 = {
+			"isa" = PBXFileReference;
+			"lastKnownFileType" = "sourcecode.swift";
+			"path" = "Theme/FlyxRouteLabel.swift";
+			"sourceTree" = "<group>";
+		};
 		17EF230B483F5F0319932556 = {
 			"isa" = PBXFileReference;
 			"lastKnownFileType" = "sourcecode.swift";
@@ -171,6 +177,7 @@
 			"isa" = PBXGroup;
 			"children" = (
 				2938F4037D7DD2FF4D8EBAC0,
+				B43963A7A11016E446EABC31,
 				17EF230B483F5F0319932556,
 			);
 			"name" = "Theme";
@@ -415,6 +422,12 @@
 			"path" = "Packages/FlyxMeshKit/Sources/FlyxMeshKit/Storage/SharedStateLock.swift";
 			"sourceTree" = "SOURCE_ROOT";
 		};
+		595EC388C602E1240913C7F8 = {
+			"isa" = PBXFileReference;
+			"lastKnownFileType" = "sourcecode.swift";
+			"path" = "Packages/FlyxMeshKit/Sources/FlyxMeshKit/Models/CountryFlag.swift";
+			"sourceTree" = "SOURCE_ROOT";
+		};
 		1581DD06BA742054F0CA2C42 = {
 			"isa" = PBXGroup;
 			"children" = (
@@ -422,6 +435,7 @@
 				F4B66EE6FCF8906D05532493,
 				CF686CA050D3917912BD2C51,
 				C1CDF37FDB75397290CDADC0,
+				595EC388C602E1240913C7F8,
 				AE7805B56D1DCAFAA071416F,
 			);
 			"sourceTree" = "<group>";
@@ -576,6 +590,14 @@
 			"isa" = PBXBuildFile;
 			"fileRef" = 2938F4037D7DD2FF4D8EBAC0;
 		};
+		4CBD7A3078964BA58776F9D6 = {
+			"isa" = PBXBuildFile;
+			"fileRef" = 595EC388C602E1240913C7F8;
+		};
+		17AF6EDA0C2076FBC426F786 = {
+			"isa" = PBXBuildFile;
+			"fileRef" = B43963A7A11016E446EABC31;
+		};
 		03B19D2E8B6180AEFC2941CD = {
 			"isa" = PBXBuildFile;
 			"fileRef" = C1CDF37FDB75397290CDADC0;
@@ -651,6 +673,8 @@
 				11AAD8B62BFA796B860E87F7,
 				5C244C5028FD84A0D2789CE8,
 				669DD4DDAC72AB1AF0B03F82,
+				4CBD7A3078964BA58776F9D6,
+				17AF6EDA0C2076FBC426F786,
 				03B19D2E8B6180AEFC2941CD,
 			);
 			"runOnlyForDeploymentPostprocessing" = 0;
@@ -779,6 +803,10 @@
 		6A0276AC30CBF88E4A8C5A26 = {
 			"isa" = PBXBuildFile;
 			"fileRef" = 2938F4037D7DD2FF4D8EBAC0;
+		};
+		714B5183BD8959449E6F4ED5 = {
+			"isa" = PBXBuildFile;
+			"fileRef" = B43963A7A11016E446EABC31;
 		};
 		9FC5991908FBDE3E5341B959 = {
 			"isa" = PBXBuildFile;
@@ -924,6 +952,7 @@
 				280FFC2EEDFABC5A1D50E678,
 				199E42759001D66364054D5F,
 				6A0276AC30CBF88E4A8C5A26,
+				714B5183BD8959449E6F4ED5,
 				9FC5991908FBDE3E5341B959,
 				AEBF5AAE3A33DCB09EC0936A,
 				9A5787FE64F3BEB031EC3F40,

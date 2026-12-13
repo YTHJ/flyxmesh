@@ -60,6 +60,7 @@ private actor PacketTunnelRuntime {
         let data: Data
         var proxyTags: [String: String] = [:]
         var groupTargets: [String: GroupControlTarget] = [:]
+        var actions: [String: RuleAction] = [:]
     }
 
     private enum EngineSession {
@@ -636,7 +637,13 @@ private actor PacketTunnelRuntime {
                          "listen_port": effective.settings.httpPort])
         root["inbounds"] = inbounds
         let data = try JSONSerialization.data(withJSONObject: root, options: [.sortedKeys])
-        return CoreConfiguration(data: data, proxyTags: compiled.proxyTags, groupTargets: compiled.groupTargets)
+        var actions: [String: RuleAction] = [:]
+        for outbound in root["outbounds"] as? [[String: Any]] ?? [] {
+            guard let tag = outbound["tag"] as? String, let type = outbound["type"] as? String else { continue }
+            if ["selector", "urltest", "fallback", "dns"].contains(type) { continue }
+            actions[tag] = type == "direct" ? .direct : type == "block" ? .reject : .proxy
+        }
+        return CoreConfiguration(data: data, proxyTags: compiled.proxyTags, groupTargets: compiled.groupTargets, actions: actions)
     }
 
     private func compileXray(_ config: AppConfig) throws -> CoreConfiguration {
@@ -686,12 +693,14 @@ private actor PacketTunnelRuntime {
         } else if let clash = session?.telemetry, let status = await clash.read(), session?.telemetry === clash, snapshot.state == .running {
             recordEngineTraffic(.init(uploadedBytes: status.uploadTotal, downloadedBytes: status.downloadTotal))
             let engine = RuleEngine(config: config)
-            let live = status.records.compactMap { $0.record(engine: engine) }
+            let actions = session?.compiled?.actions ?? [:]
+            let live = status.records.compactMap { $0.record(engine: engine, actions: actions, mihomo: config.engine == .mihomo) }
             let open = Set(live.map(\.id))
             connections = Array((live + connections.filter { !open.contains($0.id) })
                 .sorted { $0.date > $1.date }.prefix(100))
         } else if case .xray = session, let totals = XrayRuntime.readTraffic() {
             recordEngineTraffic(totals)
+            connections = XrayRuntime.recentConnections(config: config)
         }
         await refreshAutomaticGroups()
         persist()
@@ -992,7 +1001,17 @@ private final class ClashTelemetry: @unchecked Sendable {
         struct Metadata: Decodable {
             let host: String?
             let destinationIP: String?
-            let destinationPort: String?
+            let destinationPort: Port?
+            let network: String?
+
+            struct Port: Decodable {
+                let value: Int
+                init(from decoder: Decoder) throws {
+                    let container = try decoder.singleValueContainer()
+                    if let port = try? container.decode(Int.self) { value = port }
+                    else { value = Int(try container.decode(String.self)) ?? 0 }
+                }
+            }
         }
 
         let id: UUID
@@ -1004,12 +1023,11 @@ private final class ClashTelemetry: @unchecked Sendable {
         let rule: String?
         let rulePayload: String?
 
-        func record(engine: RuleEngine) -> ConnectionRecord? {
+        func record(engine: RuleEngine, actions: [String: RuleAction], mihomo: Bool) -> ConnectionRecord? {
             guard let host = [metadata.host, metadata.destinationIP].compactMap({ $0 }).first(where: { !$0.isEmpty }) else {
                 return nil
             }
-            let date = (try? Date(start, strategy: .iso8601.year().month().day().time(includingFractionalSeconds: true)))
-                ?? (try? Date(start, strategy: .iso8601)) ?? .now
+            let date = ConnectionRecord.controllerDate(start) ?? .now
             let resolved = metadata.destinationIP.map { [$0] } ?? []
             let label = rule.flatMap { kind -> String? in
                 guard !kind.isEmpty else { return nil }
@@ -1017,10 +1035,25 @@ private final class ClashTelemetry: @unchecked Sendable {
                 let payload = type.hasPrefix("processpath") ? nil : rulePayload
                 return [kind, payload].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ")
             }
-            return ConnectionRecord(id: id, date: date, host: host, port: Int(metadata.destinationPort ?? "") ?? 0,
-                                    decision: engine.evaluate(host: host, resolvedAddresses: resolved),
-                                    nodeName: chains?.first, uploadedBytes: upload, downloadedBytes: download,
-                                    observedRule: label, inferred: true, chain: chains.map { Array($0.reversed()) })
+            var record = ConnectionRecord(id: id, date: date, host: host, port: metadata.destinationPort?.value ?? 0,
+                                          decision: engine.evaluate(host: host, resolvedAddresses: resolved),
+                                          nodeName: chains?.first, uploadedBytes: upload, downloadedBytes: download,
+                                          observedRule: label, inferred: true, chain: chains.map { Array($0.reversed()) })
+            record.destinationIP = metadata.destinationIP?.isEmpty == false ? metadata.destinationIP : nil
+            record.network = metadata.network
+            if let tag = chains?.first, !tag.isEmpty {
+                if mihomo {
+                    switch tag {
+                    case "DIRECT", "COMPATIBLE": record.observedAction = .direct
+                    case "REJECT", "REJECT-DROP": record.observedAction = .reject
+                    case "PASS", "PASS-RULE": break
+                    default: record.observedAction = .proxy
+                    }
+                } else {
+                    record.observedAction = actions[tag]
+                }
+            }
+            return record
         }
     }
 }

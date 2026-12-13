@@ -35,10 +35,11 @@
 
 ## FlyxMesh 客户端 {#flyxmesh}
 
-下载 [Windows 或 macOS 版](https://github.com/iabap/flyxmesh/releases/tag/client-v1.3.9)、[Android 版](https://github.com/iabap/flyxmesh/releases/tag/android-v1.0.9)或 [iOS 版](https://github.com/iabap/flyxmesh/releases/tag/ios-v1.3.7)。需要规则集或链式代理时请选择支持相应内核的完整版。`https-only` 包仅含内置 HTTPS 内核。iOS 的 IPA 需要[重新签名](https://github.com/iabap/flyxmesh/blob/ios-v1.3.7/ios-client/README.md#打包-ipa-与全能签安装)。
+下载 [Windows 或 macOS 版](https://github.com/iabap/flyxmesh/releases/tag/client-v1.3.9)、[Android 版](https://github.com/iabap/flyxmesh/releases/tag/android-v1.0.9)或 [iOS 版](https://github.com/iabap/flyxmesh/releases/tag/ios-v1.3.8)。需要规则集或链式代理时请选择支持相应内核的完整版。`https-only` 包仅含内置 HTTPS 内核。iOS 的 IPA 需要[重新签名](https://github.com/iabap/flyxmesh/blob/ios-v1.3.8/ios-client/README.md#打包-ipa-与全能签安装)。
 
 在面板打开订阅详情，复制通用订阅链接，在 FlyxMesh 的「订阅」页粘贴并导入。需要 Mihomo 分流时，使用完整版并选择 Mihomo。导入同一份 FLYX 订阅时，客户端会按内核获取不同格式。
 
+- 在 iOS v1.3.8 及以上版本中，点订阅名称展开自动同步、节点过滤和节点变化详情。列表收起时仍可手动同步。
 - 如果过滤节点时提示某个出口依赖中转，请保留该中转，或把依赖它的出口一起过滤。
 - 如果移动端提示已保留上次成功的订阅，可在网络恢复后重新同步。服务器明确返回访问被拒绝时，请先确认订阅仍然有效。
 - 恢复桌面备份时，离线订阅的过滤设置只会应用到标识相同的已有订阅。重新导入同一文件可能生成新的标识，恢复后请检查过滤设置。

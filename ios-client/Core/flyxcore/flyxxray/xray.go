@@ -7,6 +7,7 @@ import (
 	"sync"
 
 	"flyxcore/internal/diagnostics"
+	"github.com/xtls/xray-core/common/log"
 	"github.com/xtls/xray-core/core"
 	"github.com/xtls/xray-core/features/stats"
 	_ "github.com/xtls/xray-core/main/distro/all"
@@ -15,6 +16,7 @@ import (
 var runtimeState struct {
 	sync.Mutex
 	instance *core.Instance
+	history  *routeHistory
 }
 
 func Version() string { return "v26.11.9" }
@@ -27,6 +29,7 @@ func Start(configJSON string) error {
 	if err != nil {
 		return err
 	}
+	clearHistory()
 	if old := runtimeState.instance; old != nil {
 		runtimeState.instance = nil
 		if err := old.Close(); err != nil {
@@ -34,12 +37,16 @@ func Start(configJSON string) error {
 		}
 	}
 	runtimeState.instance, err = startInstance(config)
+	if err == nil {
+		runtimeState.history = observe(runtimeState.instance)
+	}
 	return err
 }
 
 func Stop() {
 	runtimeState.Lock()
 	defer runtimeState.Unlock()
+	clearHistory()
 	if runtimeState.instance != nil {
 		_ = runtimeState.instance.Close()
 		runtimeState.instance = nil
@@ -122,7 +129,13 @@ func StartDiagnosticProxy(configJSON string) (*DiagnosticProxy, error) {
 		return nil, err
 	}
 	_ = reservation.Close()
+	// Xray installs its logger process-wide, including for temporary probes.
+	runtimeState.Lock()
 	instance, err := startInstance(config)
+	if h := runtimeState.history; h != nil {
+		log.RegisterHandler(h)
+	}
+	runtimeState.Unlock()
 	if err != nil {
 		return nil, err
 	}

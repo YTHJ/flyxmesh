@@ -5,6 +5,9 @@ import UIKit
 
 struct SubscriptionsView: View {
     @Environment(AppStore.self) private var store
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @State private var expandedFeedID: String?
+    @State private var adding = false
     @State private var address = ""
     @State private var format: SubscriptionFormat?
     @State private var sheet: Sheet?
@@ -27,22 +30,33 @@ struct SubscriptionsView: View {
 
     var body: some View {
         FlyxPage {
-            quickSubscribe
+            if store.config.feeds.isEmpty {
+                quickSubscribe
+            }
             if !store.config.feeds.isEmpty || store.config.profiles.contains(where: { $0.feed.isEmpty }) {
                 HStack {
                     Text("订阅来源").font(.subheadline.weight(.semibold))
                     Spacer()
-                    Text("同一时间仅启用一个").font(.caption).foregroundStyle(FlyxTheme.textMuted)
+                    if store.config.feeds.isEmpty {
+                        Text("同一时间仅启用一个").font(.caption).foregroundStyle(FlyxTheme.textMuted)
+                    } else {
+                        Button(adding ? "收起" : "添加订阅", systemImage: adding ? "chevron.up" : "plus") {
+                            adding.toggle()
+                        }
+                        .font(.subheadline.weight(.medium))
+                        .foregroundStyle(FlyxTheme.accent)
+                        .frame(minHeight: 44)
+                        .accessibilityIdentifier("subscriptions.add")
+                    }
                 }
                 .padding(.horizontal, 4)
-                manualNodesRow
+                if adding && !store.config.feeds.isEmpty { quickSubscribe }
+                sources
             }
             if store.config.feeds.isEmpty {
                 FlyxCard {
                     FlyxEmpty(title: "暂无订阅", message: "添加链接，或从文件导入已有订阅。", icon: "tray")
                 }
-            } else {
-                ForEach(store.config.feeds) { feed in feedCard(feed) }
             }
             maintenance
         }
@@ -56,6 +70,7 @@ struct SubscriptionsView: View {
         }
         .onChange(of: store.incomingSubscription, initial: true) {
             if let url = store.incomingSubscription {
+                adding = true
                 address = url
                 format = nil
                 store.incomingSubscription = nil
@@ -140,8 +155,11 @@ struct SubscriptionsView: View {
         }
     }
 
-    private var manualNodesRow: some View {
-        FlyxCard(spacing: 0, padding: 12) {
+    private var sources: some View {
+        let counts = store.config.profiles.reduce(into: [String: Int]()) { counts, node in
+            counts[node.feed, default: 0] += 1
+        }
+        return FlyxCard(spacing: 0, padding: 0) {
             Button { store.activateFeed(nil) } label: {
                 HStack(spacing: 8) {
                     Image(systemName: "point.3.connected.trianglepath.dotted")
@@ -150,12 +168,17 @@ struct SubscriptionsView: View {
                     Spacer()
                     activationBadge(store.config.activeFeedID == nil)
                 }
-                .frame(minHeight: 44)
+                .frame(minHeight: 48)
+                .padding(.horizontal, 14)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityAddTraits(store.config.activeFeedID == nil ? .isSelected : [])
             .accessibilityIdentifier("subscriptions.activate.manual")
+            ForEach(store.config.feeds) { feed in
+                Divider().padding(.horizontal, 14)
+                feedRow(feed, count: counts[feed.id, default: 0])
+            }
         }
     }
 
@@ -164,56 +187,112 @@ struct SubscriptionsView: View {
                   symbol: active ? "checkmark.circle.fill" : "circle")
     }
 
-    private func feedCard(_ feed: SubscriptionFeed) -> some View {
-        let count = store.config.profiles.lazy.filter { $0.feed == feed.id }.count
-        let excluded = store.config.excludedNodeNames(in: feed).count
-        let syncing = store.syncing.contains(feed.id)
+    private func feedRow(_ feed: SubscriptionFeed, count: Int) -> some View {
         let active = store.config.activeFeedID == feed.id
-        return FlyxCard(spacing: 12) {
-            HStack(spacing: 9) {
-                Button { store.activateFeed(feed) } label: {
-                    HStack(spacing: 8) {
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text(feed.name).font(.headline).lineLimit(2)
-                            Text("\(count) 个节点 · \(feed.displayKind)")
-                                .font(.caption.monospacedDigit())
-                                .foregroundStyle(FlyxTheme.textMuted)
+        let expanded = expandedFeedID == feed.id
+        let syncing = store.syncing.contains(feed.id)
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
+                                                : AnyLayout(HStackLayout(spacing: 4))
+        return VStack(alignment: .leading, spacing: 6) {
+            layout {
+                Button {
+                    expandedFeedID = expanded ? nil : feed.id
+                } label: {
+                    VStack(alignment: .leading, spacing: 5) {
+                        HStack(spacing: 6) {
+                            Text(feed.name).font(.subheadline.weight(.semibold))
+                                .lineLimit(expanded || typeSize.isAccessibilitySize ? nil : 2)
+                            Image(systemName: expanded ? "chevron.up" : "chevron.down")
+                                .font(.caption2.weight(.semibold)).foregroundStyle(FlyxTheme.textMuted)
                         }
-                        Spacer(minLength: 3)
-                        activationBadge(active)
+                        feedSummary(feed, count: count)
                     }
-                    .frame(minHeight: 44)
+                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityAddTraits(active ? .isSelected : [])
-                .accessibilityIdentifier("subscriptions.activate.\(feed.id)")
-                Menu {
-                    if active {
-                        Button("查看节点", systemImage: "point.3.connected.trianglepath.dotted") { store.showNodes() }
+                .accessibilityHint(expanded ? "收起订阅详情" : "展开订阅详情、自动同步和节点过滤")
+                .accessibilityIdentifier("subscriptions.details.\(feed.id)")
+                HStack(spacing: 2) {
+                    if feed.url != nil {
+                        Button {
+                            Task { await store.sync(feed) }
+                        } label: {
+                            Group {
+                                if syncing {
+                                    ProgressView().controlSize(.small)
+                                } else {
+                                    Image(systemName: "arrow.triangle.2.circlepath")
+                                }
+                            }
+                            .frame(width: 44, height: 44)
+                            .contentShape(Rectangle())
+                        }
+                        .disabled(syncing)
+                        .accessibilityLabel(syncing ? "正在同步\(feed.name)" : "同步\(feed.name)")
+                        .accessibilityIdentifier("subscriptions.sync.\(feed.id)")
                     }
-                    Button("删除订阅", systemImage: "trash", role: .destructive) { deleting = feed }
-                } label: {
-                    Image(systemName: "ellipsis.circle").font(.body).frame(width: 32, height: 24)
+                    Button {
+                        if active { store.showNodes() } else { store.activateFeed(feed) }
+                    } label: {
+                        activationBadge(active)
+                            .fixedSize(horizontal: true, vertical: false)
+                            .frame(minWidth: 44, minHeight: 44)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(active ? "\(feed.name)使用中" : "启用\(feed.name)")
+                    .accessibilityHint(active ? "查看节点" : "切换当前使用的订阅")
+                    .accessibilityAddTraits(active ? .isSelected : [])
+                    .accessibilityIdentifier("subscriptions.activate.\(feed.id)")
                 }
-                .accessibilityLabel("订阅操作")
             }
-            QuotaDetails(meta: feed.meta)
+            QuotaDetails(meta: feed.meta, compact: true)
             if let error = feed.syncError {
                 Label(error, systemImage: "exclamationmark.circle")
                     .font(.caption)
                     .foregroundStyle(FlyxTheme.bad)
+                    .lineLimit(expanded ? nil : 2)
             }
+            if expanded {
+                feedDetails(feed, active: active)
+            }
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 10)
+        .accessibilityIdentifier("subscriptions.feed.\(feed.id)")
+    }
+
+    private func feedSummary(_ feed: SubscriptionFeed, count: Int) -> some View {
+        HStack(spacing: 5) {
+            Text("\(count) 个节点")
             if let date = feed.syncedAt {
-                Text("\(feed.url == nil ? "导入于" : "同步于") \(date.formatted(date: .abbreviated, time: .shortened))")
-                    .font(.caption.monospacedDigit()).foregroundStyle(FlyxTheme.textMuted)
-            } else {
-                Text("等待同步").font(.caption).foregroundStyle(FlyxTheme.textMuted)
+                Text("·")
+                if Calendar.current.isDateInToday(date) {
+                    Text(date, format: .dateTime.hour().minute())
+                } else {
+                    Text(date, format: .dateTime.month(.defaultDigits).day())
+                }
+            } else if feed.url != nil {
+                Text("· 等待同步")
             }
-            if let summary = feed.syncSummary {
-                Text("上次保存 · \(summary)").font(.caption).foregroundStyle(FlyxTheme.textMuted)
-                Text("运行状态 · \(applicationStatus(feed, active: active))")
-                    .font(.caption).foregroundStyle(FlyxTheme.textMuted)
+            if let changes = feed.syncNodeChanges {
+                Text("·")
+                Text("+\(changes.added.count) / −\(changes.removed.count)")
+                    .foregroundStyle(FlyxTheme.accent)
+            } else {
+                Text("· \(feed.displayKind)")
+            }
+        }
+        .font(.caption.monospacedDigit())
+        .foregroundStyle(FlyxTheme.textMuted)
+    }
+
+    private func feedDetails(_ feed: SubscriptionFeed, active: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Divider()
+            if let date = feed.syncedAt {
+                Text("\(feed.displayKind) · \(feed.url == nil ? "导入于" : "同步于") \(date.formatted(date: .abbreviated, time: .shortened))")
             }
             if let changes = feed.syncNodeChanges {
                 DisclosureGroup("查看节点变化（+\(changes.added.count) / -\(changes.removed.count)）") {
@@ -226,39 +305,49 @@ struct SubscriptionsView: View {
                 }
                 .font(.footnote)
             }
-            Divider().overlay(FlyxTheme.hairline)
+            if let summary = feed.syncSummary {
+                Text("上次保存 · \(summary)")
+            }
+            Text("运行状态 · \(applicationStatus(feed, active: active))")
             if feed.url != nil {
                 Toggle("自动同步", isOn: Binding(get: {
                     store.config.feeds.first(where: { $0.id == feed.id })?.autoSync ?? feed.autoSync
                 }, set: { store.setAutoSync($0, feed: feed) }))
                 .font(.subheadline)
+                .foregroundStyle(FlyxTheme.textPrimary)
                 .accessibilityIdentifier("subscriptions.autoSync.\(feed.id)")
             }
-            HStack {
-                Button {
-                    sheet = .nodeFilter(feed)
-                } label: {
-                    Label(feed.excludeKeywords.isEmpty ? "节点过滤" : "已过滤 \(excluded) 个节点", systemImage: "line.3.horizontal.decrease")
-                }
-                .accessibilityIdentifier("subscriptions.nodeFilter.\(feed.id)")
-                Spacer()
-                if feed.url != nil {
-                    Button {
-                        Task { await store.sync(feed) }
-                    } label: {
-                        Label(syncing ? "同步中" : "同步", systemImage: "arrow.triangle.2.circlepath")
-                    }
-                    .disabled(syncing)
-                    .accessibilityIdentifier("subscriptions.sync.\(feed.id)")
-                }
-                if active {
-                    Button("查看节点") { store.showNodes() }
-                        .accessibilityIdentifier("subscriptions.viewNodes.\(feed.id)")
-                }
+            let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading))
+                                                      : AnyLayout(HStackLayout())
+            layout {
+                feedActions(feed, active: active)
             }
             .font(.subheadline.weight(.medium))
+            .foregroundStyle(FlyxTheme.accent)
         }
-        .accessibilityIdentifier("subscriptions.feed.\(feed.id)")
+        .font(.caption.monospacedDigit())
+        .foregroundStyle(FlyxTheme.textMuted)
+    }
+
+    @ViewBuilder private func feedActions(_ feed: SubscriptionFeed, active: Bool) -> some View {
+        Button {
+            sheet = .nodeFilter(feed)
+        } label: {
+            Label(feed.excludeKeywords.isEmpty ? "节点过滤" : "已过滤 \(store.config.excludedNodeNames(in: feed).count) 个节点", systemImage: "line.3.horizontal.decrease")
+        }
+        .accessibilityIdentifier("subscriptions.nodeFilter.\(feed.id)")
+        if active {
+            Button("查看节点") { store.showNodes() }
+                .accessibilityIdentifier("subscriptions.viewNodes.\(feed.id)")
+        }
+        if !typeSize.isAccessibilitySize { Spacer(minLength: 0) }
+        Button(role: .destructive) { deleting = feed } label: {
+            Label("删除订阅", systemImage: "trash")
+                .labelStyle(.iconOnly)
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
+        }
+        .foregroundStyle(FlyxTheme.bad)
     }
 
     private func applicationStatus(_ feed: SubscriptionFeed, active: Bool) -> String {
@@ -329,7 +418,10 @@ struct SubscriptionsView: View {
         Task {
             do {
                 try await store.pullSubscription(input, format: selectedFormat)
-                if address == draft { address = "" }
+                if address == draft {
+                    address = ""
+                    adding = false
+                }
             } catch {
                 if !(error is CancellationError) { store.report(error, title: "拉取订阅失败") }
             }

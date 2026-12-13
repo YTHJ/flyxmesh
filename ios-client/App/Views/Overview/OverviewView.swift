@@ -135,7 +135,7 @@ struct OverviewView: View {
             Button { store.showNodes() } label: {
                 HStack(spacing: 6) {
                     if let name = store.displayedNodeName {
-                        FlyxFlagView(flag: CountryFlag.flag(for: name), size: 18)
+                        FlyxRouteFlags(flags: CountryFlag.routeFlags(for: name), size: 18)
                             .accessibilityHidden(true)
                     }
                     Text(activeNodeTitle)
@@ -161,8 +161,15 @@ struct OverviewView: View {
                     : AnyLayout(HStackLayout(spacing: 4))
                 layout {
                     if let name = strategy {
-                        Text(name).font(.caption).foregroundStyle(FlyxTheme.textMuted)
-                            .lineLimit(typeSize.isAccessibilitySize ? nil : 1)
+                        Group {
+                            if store.activeGroup != nil, CountryFlag.flag(for: name) != "🌐" {
+                                FlyxRouteLabel(name: name, size: 12)
+                            } else {
+                                Text(name)
+                            }
+                        }
+                        .font(.caption).foregroundStyle(FlyxTheme.textMuted)
+                        .lineLimit(typeSize.isAccessibilitySize ? nil : 1)
                     }
                     if let node = store.displayedProfile {
                         latencyControl(node)
@@ -178,7 +185,7 @@ struct OverviewView: View {
             if name == "DIRECT" { return "直连" }
             if name == "REJECT" { return "拒绝" }
             let label = CountryFlag.unflaggedName(name)
-            return label.isEmpty ? name : label
+            return label.isEmpty ? (name.contains("🇹🇼") ? "台湾" : name) : label
         }
         if store.activeGroup != nil {
             return store.tunnel.isRunning ? "等待策略组选择节点" : "连接后查看策略组节点"

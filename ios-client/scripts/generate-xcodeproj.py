@@ -133,7 +133,10 @@ def project(version, build_number):
     shared_lock = add("file:SharedStateLock", "PBXFileReference", lastKnownFileType="sourcecode.swift",
                       path="Packages/FlyxMeshKit/Sources/FlyxMeshKit/Storage/SharedStateLock.swift",
                       sourceTree="SOURCE_ROOT")
-    main = add("group:Main", "PBXGroup", children=[app_group, tunnel_group, widget_group, shared_lock, products],
+    country_flag = add("file:CountryFlag", "PBXFileReference", lastKnownFileType="sourcecode.swift",
+                       path="Packages/FlyxMeshKit/Sources/FlyxMeshKit/Models/CountryFlag.swift",
+                       sourceTree="SOURCE_ROOT")
+    main = add("group:Main", "PBXGroup", children=[app_group, tunnel_group, widget_group, shared_lock, country_flag, products],
                sourceTree="<group>")
 
     def file_build(target, name, ref, **settings):
@@ -183,6 +186,8 @@ def project(version, build_number):
                            tunnel_sources, tunnel_product, True)
     widget_sources = {
         **widget_files, "FlyxBrandMark.swift": app_files["Theme/FlyxBrandMark.swift"],
+        "CountryFlag.swift": country_flag,
+        "FlyxRouteLabel.swift": app_files["Theme/FlyxRouteLabel.swift"],
         "Assets.xcassets": app_files["Assets.xcassets"],
         "SharedStateLock.swift": shared_lock,
     }

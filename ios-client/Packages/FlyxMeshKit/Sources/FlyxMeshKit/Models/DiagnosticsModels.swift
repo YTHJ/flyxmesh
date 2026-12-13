@@ -133,6 +133,41 @@ public struct ConnectionRecord: Codable, Equatable, Identifiable, Sendable {
     public var observedRule: String?
     public var inferred: Bool?
     public var chain: [String]?
+    public var destinationIP: String?
+    public var network: String?
+    public var observedAction: RuleAction?
+    public var dispatchOnly: Bool?
+
+    // HTTPS uses this very decision to open the connection. Other engines
+    // may have richer rules than the local evaluator.
+    public var actualAction: RuleAction? {
+        observedAction ?? (inferred == true ? nil : decision.action)
+    }
+
+    public static func controllerDate(_ start: String) -> Date? {
+        // Go's RFC3339Nano timestamps include an offset even for local time.
+        let format = Date.ISO8601FormatStyle().year().month().day().time(includingFractionalSeconds: true)
+            .timeZone(separator: .colon)
+        return (try? Date(start, strategy: format)) ?? (try? Date(start, strategy: .iso8601))
+    }
+
+    public var endpoint: String {
+        guard port > 0 else { return host }
+        return host.contains(":") ? "[\(host)]:\(port)" : "\(host):\(port)"
+    }
+
+    public func matchesDestination(_ query: String) -> Bool {
+        let host = host.lowercased().trimmingCharacters(in: CharacterSet(charactersIn: "."))
+        let domains: [String]
+        switch query {
+        case "淘宝": domains = ["taobao.com","taobao.net","taobao.org","taobaocdn.com","tbcdn.com","tbcdn.cn","tbcache.com","tb.cn","taotian.com","tmall.com","alicdn.com"]
+        case "饿了么": domains = ["ele.me","ele.to","eleme.cn","eleme.io","elemecdn.com","elemecdn.cn","elenet.me","fengniaojipei.net","doservice.com"]
+        default:
+            return query.isEmpty || [endpoint, destinationIP, nodeName, network, observedRule, chain?.joined(separator: " "), error]
+                .compactMap { $0 }.contains { $0.localizedCaseInsensitiveContains(query) }
+        }
+        return domains.contains { host == $0 || host.hasSuffix("." + $0) }
+    }
 
     public init(id: UUID = UUID(), date: Date = Date(), host: String, port: Int, decision: RouteDecision,
                 nodeName: String? = nil, uploadedBytes: Int64 = 0, downloadedBytes: Int64 = 0, error: String? = nil,

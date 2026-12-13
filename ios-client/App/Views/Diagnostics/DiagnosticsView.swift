@@ -9,7 +9,21 @@ struct DiagnosticsView: View {
     @State private var customURL = ""
     @State private var traceInput = ""
     @State private var connectionSearch = ""
-    @State private var onlyFailedConnections = false
+    @State private var connectionFilter = ConnectionFilter.all
+    @State private var since: Date?
+
+    private enum ConnectionFilter: String, CaseIterable {
+        case all = "全部", direct = "直连", proxy = "代理", reject = "拦截", failed = "失败"
+        func matches(_ record: ConnectionRecord) -> Bool {
+            switch self {
+            case .all: true
+            case .direct: record.actualAction == .direct
+            case .proxy: record.actualAction == .proxy
+            case .reject: record.actualAction == .reject
+            case .failed: connectionFailure(record) != nil
+            }
+        }
+    }
     @State private var detail: RuleDetail?
     @State private var selectedNodes: Set<String> = []
 
@@ -102,7 +116,7 @@ struct DiagnosticsView: View {
 
                     Grid(alignment: .leading, horizontalSpacing: 11, verticalSpacing: 7) {
                         GridRow {
-                            exitField("国家 / 地区", flaggedRegion(info))
+                            exitField("国家 / 地区", info)
                             exitField("城市", info.city)
                         }
                         GridRow {
@@ -121,22 +135,29 @@ struct DiagnosticsView: View {
         }
     }
 
-    private func flaggedRegion(_ info: ExitInfo) -> String {
+    private func region(_ info: ExitInfo) -> (name: String, flag: String) {
         let code = info.countryCode?.uppercased()
         let name = info.country.flatMap { $0.isEmpty ? nil : $0 }
             ?? code.flatMap { Locale(identifier: "en").localizedString(forRegionCode: $0 == "UK" ? "GB" : $0) }
             ?? info.region
-        guard !name.isEmpty else { return "" }
-        let flag = FlyxFlag.safeFlag(code.flatMap(CountryFlag.flag(forCountryCode:)) ?? CountryFlag.flag(for: name))
-        return "\(flag) \(CountryFlag.displayName(strippingLeadingFlag: name))"
+        let flag = code.flatMap(CountryFlag.flag(forCountryCode:)) ?? CountryFlag.flag(for: name)
+        return (CountryFlag.displayName(strippingLeadingFlag: name), flag)
     }
 
-    private func exitField(_ title: String, _ value: String) -> some View {
+    private func exitField(_ title: String, _ info: ExitInfo) -> some View {
+        let value = region(info)
+        return exitField(title, value.name, flag: value.flag)
+    }
+
+    private func exitField(_ title: String, _ value: String, flag: String? = nil) -> some View {
         VStack(alignment: .leading, spacing: 3) {
             Text(title).font(.caption2).foregroundStyle(FlyxTheme.textMuted)
-            Text(value.isEmpty ? "—" : value)
-                .font(.footnote.weight(.medium)).monospacedDigit()
-                .frame(maxWidth: .infinity, alignment: .leading)
+            HStack(spacing: 4) {
+                if let flag, !value.isEmpty { FlyxFlagView(flag: flag, size: 13) }
+                Text(value.isEmpty ? "—" : value)
+            }
+            .font(.footnote.weight(.medium)).monospacedDigit()
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
         .accessibilityElement(children: .combine)
     }
@@ -282,11 +303,10 @@ struct DiagnosticsView: View {
     private var connections: some View {
         let search = connectionSearch.trimmingCharacters(in: .whitespacesAndNewlines)
         let records = store.recentConnections.filter { record in
-            search.isEmpty || [record.host, record.nodeName ?? "", record.decision.action.title, record.error ?? ""]
-                .contains { $0.localizedCaseInsensitiveContains(search) }
+            if let since, record.date < since { return false }
+            return record.matchesDestination(search) || record.actualAction?.title.localizedCaseInsensitiveContains(search) == true
         }
-        let failures = records.filter { connectionFailure($0) != nil }
-        let filtered = onlyFailedConnections ? failures : records
+        let filtered = records.filter(connectionFilter.matches)
         return FlyxCard(spacing: 10) {
             HStack {
                 FlyxSectionTitle("最近连接")
@@ -308,18 +328,51 @@ struct DiagnosticsView: View {
                 .accessibilityLabel("刷新最近连接")
                 .accessibilityIdentifier("diagnostics.refreshConnections")
             }
-            FlyxSearch(prompt: "搜索域名、节点或分流", text: $connectionSearch)
-                .accessibilityIdentifier("diagnostics.searchConnections")
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 7) {
-                    connectionFilters(all: records.count, failed: failures.count)
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 6) {
+                    Button {
+                        if since == nil {
+                            if store.connectionsPaused { store.toggleConnectionsPaused() }
+                            since = .now
+                            connectionFilter = .all
+                        } else {
+                            since = nil
+                        }
+                    } label: {
+                        if let since {
+                            Text("\(since.formatted(date: .omitted, time: .standard)) 起 · 重置")
+                        } else {
+                            Label("从现在看", systemImage: "clock")
+                        }
+                    }
+                    .font(.subheadline.weight(.medium))
+                    .foregroundStyle(FlyxTheme.accent)
+                    .frame(minHeight: 44)
+                    .padding(.trailing, 5)
+                    ForEach(["淘宝", "饿了么"], id: \.self) { name in
+                        FlyxChip(title: name, selected: search == name) {
+                            connectionSearch = search == name ? "" : name
+                            connectionFilter = .all
+                        }
+                    }
                 }
-                VStack(alignment: .leading, spacing: 3) {
-                    connectionFilters(all: records.count, failed: failures.count)
+            }
+            Text("切到目标 App 操作后返回，查看新连接。iOS 无法确认来源 App，共用域名可能来自其他应用。")
+                .font(.caption).foregroundStyle(FlyxTheme.textMuted)
+            FlyxSearch(prompt: "搜索域名、IP、节点或规则", text: $connectionSearch)
+                .accessibilityIdentifier("diagnostics.searchConnections")
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 6) {
+                    ForEach(ConnectionFilter.allCases, id: \.self) { filter in
+                        let count = records.filter(filter.matches).count
+                        FlyxChip(title: "\(filter.rawValue) \(count)", selected: connectionFilter == filter) {
+                            connectionFilter = filter
+                        }
+                    }
                 }
             }
             if filtered.isEmpty {
-                Text(!search.isEmpty ? "没有匹配的连接" : onlyFailedConnections ? "暂无失败记录" : "暂无连接记录")
+                Text(since == nil ? "暂无匹配的连接" : "还没有匹配的新连接。已复用的连接不会重复显示。")
                     .font(.footnote)
                     .foregroundStyle(FlyxTheme.textMuted)
             }
@@ -337,27 +390,27 @@ struct DiagnosticsView: View {
         }
     }
 
-    @ViewBuilder private func connectionFilters(all: Int, failed: Int) -> some View {
-        FlyxChip(title: "全部 \(all)", selected: !onlyFailedConnections) { onlyFailedConnections = false }
-        FlyxChip(title: "失败 \(failed)", selected: onlyFailedConnections) { onlyFailedConnections = true }
-    }
-
     private func connectionRow(_ record: ConnectionRecord) -> some View {
         let failure = connectionFailure(record)
         let time = record.date.formatted(date: .omitted, time: .standard)
-        let context = [time, record.nodeName].compactMap { $0 }.joined(separator: " · ")
+        let context = [time, record.network?.uppercased()].compactMap { $0 }.joined(separator: " · ")
         return HStack(spacing: 8) {
             VStack(alignment: .leading, spacing: 4) {
-                Text(record.host).font(.system(.footnote, design: .monospaced)).lineLimit(1)
-                Text(context)
-                    .font(.caption2.monospacedDigit()).foregroundStyle(FlyxTheme.textMuted).lineLimit(1)
+                Text(record.endpoint).font(.system(.footnote, design: .monospaced)).lineLimit(1).truncationMode(.middle)
+                HStack(spacing: 4) {
+                    Text(context)
+                    if record.actualAction == .proxy, let name = record.nodeName {
+                        FlyxRouteLabel(name: name, size: 11)
+                    }
+                }
+                .font(.caption2.monospacedDigit()).foregroundStyle(FlyxTheme.textMuted).lineLimit(1)
                 if let failure {
                     Text(LogStore.redact(failure)).font(.caption2).foregroundStyle(FlyxTheme.bad).lineLimit(2)
                 }
             }
             Spacer(minLength: 4)
-            FlyxBadge(title: failure == nil ? record.decision.action.title : "失败",
-                      tone: failure == nil ? record.decision.action.tone : FlyxTheme.bad)
+            FlyxBadge(title: record.actualAction?.title ?? "未确认", tone: record.actualAction?.tone ?? FlyxTheme.textMuted)
+                .fixedSize()
             Image(systemName: "chevron.right").font(.caption2).foregroundStyle(FlyxTheme.textMuted)
         }
         .padding(.vertical, 5)
@@ -384,7 +437,7 @@ struct DiagnosticsView: View {
                 ScrollView(.horizontal) {
                     LazyHStack(spacing: 6) {
                         ForEach(engineNodes) { node in
-                            FlyxChip(title: FlyxFlag.safeLabeledName(node.name), selected: selectedNodes.contains(node.id)) {
+                            FlyxChip(title: node.name, selected: selectedNodes.contains(node.id), isNode: true) {
                                 if selectedNodes.contains(node.id) { selectedNodes.remove(node.id) }
                                 else if selectedNodes.count < 8 { selectedNodes.insert(node.id) }
                                 FlyxFeedback.tap()
@@ -444,13 +497,20 @@ struct DiagnosticsView: View {
                         Divider().overlay(FlyxTheme.hairline)
                         GridRow {
                             VStack(alignment: .leading, spacing: 4) {
-                                Text(FlyxFlag.safeLabeledName(row.nodeName)).font(.footnote.weight(.semibold)).lineLimit(2)
+                                FlyxRouteLabel(name: row.nodeName).font(.footnote.weight(.semibold)).lineLimit(2)
                                 if row.error != nil {
                                     Text("检测失败").font(.caption2).foregroundStyle(FlyxTheme.bad)
                                         .accessibilityHint(row.error ?? "")
                                 }
                             }.frame(width: 126, alignment: .leading)
-                            Text(row.exit.map(flaggedRegion).flatMap { $0.isEmpty ? nil : $0 } ?? "—")
+                            HStack(spacing: 4) {
+                                if let value = row.exit.map(region), !value.name.isEmpty {
+                                    FlyxFlagView(flag: value.flag, size: 12)
+                                    Text(value.name)
+                                } else {
+                                    Text("—")
+                                }
+                            }
                                 .font(.caption).frame(width: 88, alignment: .leading)
                             ForEach(matrixTargets) { target in
                                 matrixCell(row.results.first(where: { $0.id == target.id }))
@@ -598,6 +658,7 @@ private struct QuickRuleSheet: View {
 
     private func ruleLink(_ connection: ConnectionRecord) -> RouteDecision? {
         let decision = connection.decision
+        if let actual = connection.actualAction, actual != decision.action { return nil }
         guard let type = decision.ruleType, let value = decision.ruleValue else { return nil }
         if let observed = connection.observedRule {
             let parts = observed.components(separatedBy: " · ")
@@ -640,16 +701,26 @@ private struct QuickRuleSheet: View {
                         .disabled(store.checkingSites.contains(target.id))
                     }
                     if let connection = detail.connection {
-                        let rule = connection.observedRule ?? connection.decision.matchedRuleDescription
-                        LabeledContent(connection.observedRule == nil && connection.inferred == true ? "规则推断" : "命中规则") {
-                            Text(LogStore.redact(rule)).textSelection(.enabled)
+                        LabeledContent("实际分流", value: connection.actualAction?.title ?? "未确认")
+                        LabeledContent("目标地址", value: connection.endpoint).textSelection(.enabled)
+                        if let ip = connection.destinationIP, ip != connection.host {
+                            LabeledContent("目标 IP", value: ip).textSelection(.enabled)
+                        }
+                        if connection.dispatchOnly == true {
+                            Text("Xray 已选择出口，未报告连接是否成功。").font(.caption).foregroundStyle(FlyxTheme.textMuted)
+                        }
+                        if connection.dispatchOnly != true {
+                            let rule = connection.observedRule ?? connection.decision.matchedRuleDescription
+                            LabeledContent(connection.observedRule == nil && connection.inferred == true ? "规则推断" : "命中规则") {
+                                Text(LogStore.redact(rule)).textSelection(.enabled)
+                            }
                         }
                         if let chain = connection.chain, chain.count > 1 {
                             LabeledContent("策略链", value: chain.joined(separator: " → "))
                                 .font(.footnote)
                         }
                         if let name = connection.nodeName {
-                            LabeledContent("出口", value: FlyxFlag.safeLabeledName(name)).font(.footnote)
+                            LabeledContent("出口") { FlyxRouteLabel(name: name) }.font(.footnote)
                         }
                         if let rule = ruleLink(connection) {
                             NavigationLink(connection.observedRule == nil && connection.inferred == true ? "查看推断对应规则" : "定位规则") {
@@ -657,8 +728,10 @@ private struct QuickRuleSheet: View {
                             }
                             .accessibilityIdentifier("quickRule.locate")
                         }
-                        Text("↑ \(FlyxFormat.bytes(connection.uploadedBytes)) · ↓ \(FlyxFormat.bytes(connection.downloadedBytes))")
-                            .font(.caption.monospacedDigit()).foregroundStyle(FlyxTheme.textMuted)
+                        if connection.dispatchOnly != true {
+                            Text("↑ \(FlyxFormat.bytes(connection.uploadedBytes)) · ↓ \(FlyxFormat.bytes(connection.downloadedBytes))")
+                                .font(.caption.monospacedDigit()).foregroundStyle(FlyxTheme.textMuted)
+                        }
                         if let failure = connectionFailure(connection) {
                             Text(LogStore.redact(failure))
                                 .font(.footnote).foregroundStyle(FlyxTheme.bad).textSelection(.enabled)

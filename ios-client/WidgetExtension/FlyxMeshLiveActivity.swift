@@ -34,7 +34,7 @@ struct FlyxMeshLiveActivity: Widget {
                 HStack(spacing: 3) {
                     FlyxBrandMark(color: .widgetMint).frame(width: 19, height: 19)
                     if state.connected {
-                        Text(WidgetStore.nodeFlag(state.nodeName)).font(.caption2)
+                        FlyxFlagView(flag: CountryFlag.routeFlags(for: state.nodeName).last ?? "🌐", size: 12)
                     }
                 }
                 .accessibilityLabel(state.connected ? "FlyxMesh 已连接" : "FlyxMesh 未连接")
@@ -79,7 +79,7 @@ struct FlyxMeshLiveActivity: Widget {
 
     private func node(_ state: FlyxMeshActivityAttributes.ContentState) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(WidgetStore.flaggedNodeName(state.nodeName)).font(.caption.weight(.semibold)).lineLimit(1)
+            FlyxRouteLabel(name: state.nodeName, size: 12).font(.caption.weight(.semibold)).lineLimit(1)
             Text(state.engineTitle)
                 .font(.caption2.weight(.medium))
                 .padding(.horizontal, 5)

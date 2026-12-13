@@ -165,6 +165,41 @@ public enum XrayRuntime {
         #endif
     }
 
+    public static func recentConnections(config: AppConfig) -> [ConnectionRecord] {
+        #if canImport(FlyxCore)
+        return records(json: FlyxxrayReadConnections(), config: config)
+        #else
+        return []
+        #endif
+    }
+
+    static func records(json: String, config: AppConfig) -> [ConnectionRecord] {
+        struct Dispatch: Decodable {
+            let id: UUID
+            let start: Int64
+            let host: String
+            let port: Int
+            let network: String
+            let outbound: String
+        }
+        guard let rows = try? JSONDecoder().decode([Dispatch].self, from: Data(json.utf8)), !rows.isEmpty else { return [] }
+        var names: [String: String] = [:]
+        names["proxy"] = config.activeProfile(for: .xray)?.name
+        if rows.contains(where: { $0.outbound.hasPrefix("node-") }) {
+            for node in config.profiles(for: .xray) { names["node-" + stableID(node.id)] = node.name }
+        }
+        return rows.map { row in
+            let action: RuleAction = row.outbound == "direct" ? .direct : row.outbound == "reject" ? .reject : .proxy
+            let dispatch = RouteDecision(action: action, matchedRuleDescription: "Xray 未提供命中规则", layer: .fallback)
+            var record = ConnectionRecord(id: row.id, date: Date(timeIntervalSince1970: Double(row.start) / 1000),
+                                          host: row.host, port: row.port, decision: dispatch, nodeName: names[row.outbound])
+            record.observedAction = action
+            record.network = row.network
+            record.dispatchOnly = true
+            return record
+        }
+    }
+
     public static func testDelay(json: Data, testURL: String, timeoutMS: Int) throws -> Int {
         #if canImport(FlyxCore)
         var error: NSError?

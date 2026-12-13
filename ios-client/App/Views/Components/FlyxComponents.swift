@@ -1,4 +1,3 @@
-import CoreText
 import FlyxMeshKit
 import SwiftUI
 import UniformTypeIdentifiers
@@ -94,75 +93,18 @@ struct FlyxBadge: View {
     }
 }
 
-enum FlyxFlag {
-    private static let supportsTaiwanFlag: Bool = {
-        if Locale.current.region?.identifier.uppercased() == "CN" { return false }
-        guard let tw = glyph(for: "🇹🇼"), tw != 0 else { return false }
-        return tw != glyph(for: "🇽🇽")
-    }()
-
-    private static func glyph(for emoji: String) -> CGGlyph? {
-        let font = CTFontCreateWithName("AppleColorEmoji" as CFString, 20, nil)
-        let attr = NSAttributedString(string: emoji, attributes: [.font: font])
-        let line = CTLineCreateWithAttributedString(attr)
-        guard let runs = CTLineGetGlyphRuns(line) as? [CTRun], runs.count == 1,
-              let run = runs.first, CTRunGetGlyphCount(run) == 1 else { return nil }
-        var glyph: CGGlyph = 0
-        CTRunGetGlyphs(run, CFRange(location: 0, length: 1), &glyph)
-        return glyph
-    }
-
-    static func isRenderable(_ flag: String) -> Bool {
-        flag == "🇹🇼" ? supportsTaiwanFlag : true
-    }
-
-    static func regionCode(from flag: String) -> String? {
-        guard flag.count == 1, let ch = flag.first, ch.unicodeScalars.count == 2,
-              ch.unicodeScalars.allSatisfy({ (0x1F1E6...0x1F1FF).contains($0.value) }) else { return nil }
-        return String(ch.unicodeScalars.compactMap { Unicode.Scalar($0.value - 0x1F1E6 + 65).map(Character.init) })
-    }
-
-    static func safeFlag(_ flag: String) -> String {
-        isRenderable(flag) ? flag : "🌐"
-    }
-
-    static func safeLabeledName(_ name: String) -> String {
-        let flag = CountryFlag.flag(for: name)
-        guard !isRenderable(flag) else { return CountryFlag.labeledName(name) }
-        let clean = CountryFlag.unflaggedName(name)
-        return clean.isEmpty ? "🌐" : "🌐 \(clean)"
-    }
-}
-
-struct FlyxFlagView: View {
-    let flag: String
-    var size: CGFloat = 17
-
-    var body: some View {
-        if FlyxFlag.isRenderable(flag) {
-            Text(flag).font(.system(size: size))
-        } else if let code = FlyxFlag.regionCode(from: flag) {
-            Text(code)
-                .font(.system(size: max(8, size * 0.56), weight: .heavy, design: .rounded))
-                .foregroundStyle(FlyxTheme.accent)
-                .padding(.horizontal, 4)
-                .padding(.vertical, 2)
-                .background(FlyxTheme.accent.opacity(0.14), in: RoundedRectangle(cornerRadius: 4))
-                .accessibilityLabel(code)
-        } else {
-            Text("🌐").font(.system(size: size))
-        }
-    }
-}
-
 struct FlyxChip: View {
     let title: String
     let selected: Bool
+    var isNode = false
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
-            Text(title)
+            Group {
+                if isNode { FlyxRouteLabel(name: title) }
+                else { Text(title) }
+            }
                 .font(.subheadline.weight(selected ? .semibold : .medium))
                 .lineLimit(1)
                 .foregroundStyle(selected ? FlyxTheme.onAccent : FlyxTheme.textMuted)
@@ -290,6 +232,7 @@ struct FormatPicker: View {
 
 struct QuotaDetails: View {
     var meta: SubscriptionMeta?
+    var compact = false
 
     private var used: Int64 {
         let (total, overflow) = max(0, meta?.uploadBytes ?? 0)
@@ -297,8 +240,19 @@ struct QuotaDetails: View {
         return overflow ? Int64.max : total
     }
 
+    private var expiryDate: Date? {
+        guard let timestamp = meta?.expireTime, timestamp > 0, timestamp < 253_402_300_800 else { return nil }
+        return Date(timeIntervalSince1970: TimeInterval(timestamp))
+    }
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        if !compact || (meta?.totalBytes ?? 0) > 0 || expiryDate != nil {
+            details
+        }
+    }
+
+    private var details: some View {
+        VStack(alignment: .leading, spacing: compact ? 3 : 8) {
             if let limit = meta?.totalBytes, limit > 0 {
                 let fraction = min(1, Double(used) / Double(limit))
                 ProgressView(value: fraction)
@@ -313,7 +267,7 @@ struct QuotaDetails: View {
                     VStack(alignment: .leading, spacing: 4) { usage(limit); expiry }
                 }
             } else {
-                Text("暂无流量配额").font(.footnote)
+                if !compact { Text("暂无流量配额").font(.footnote) }
                 expiry
             }
         }
@@ -326,11 +280,9 @@ struct QuotaDetails: View {
         Text("\(FlyxFormat.bytes(used)) / \(FlyxFormat.bytes(limit))")
     }
 
-    private var expiry: some View {
-        Group {
-            if let timestamp = meta?.expireTime, timestamp > 0, timestamp < 253_402_300_800 {
-                Text("到期 \(Date(timeIntervalSince1970: TimeInterval(timestamp)).formatted(date: .abbreviated, time: .omitted))")
-            }
+    @ViewBuilder private var expiry: some View {
+        if let expiryDate {
+            Text("到期 \(expiryDate.formatted(date: .abbreviated, time: .omitted))")
         }
     }
 }

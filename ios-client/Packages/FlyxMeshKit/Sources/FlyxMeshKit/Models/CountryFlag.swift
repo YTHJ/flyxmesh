@@ -31,6 +31,17 @@ public enum CountryFlag {
         return "🌐"
     }
 
+    /// Show the entry and final exit on relay routes, without duplicating a region.
+    public static func routeFlags(for name: String) -> [String] {
+        guard name.contains("→") else { return [flag(for: name)] }
+        let hops = name.split(separator: "→")
+        guard let first = hops.first, let last = hops.last else { return ["🌐"] }
+        let entry = flag(for: String(first))
+        let exit = flag(for: String(last))
+        if entry == "🌐" { return [exit] }
+        return entry == exit || exit == "🌐" ? [entry] : [entry, exit]
+    }
+
     public static func flag(forCountryCode code: String) -> String? {
         let trimmed = code.trimmingCharacters(in: .whitespacesAndNewlines)
         guard trimmed.utf8.count == 2,

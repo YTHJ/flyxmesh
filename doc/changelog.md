@@ -4,6 +4,15 @@
 
 面板、节点和客户端均在 [FlyxMesh 发布页](https://github.com/iabap/flyxmesh/releases)下载。3.11.1 及更早的面板版本可查阅 [FLYX 历史发布](https://github.com/kure29/flyx/releases)。
 
+## FlyxMesh iOS v1.3.8
+
+2026-12-13
+
+- 修复部分 iPhone 上台湾节点和策略组图标缺失的问题。香港中转台湾等线路可同时看到入口和出口图标，小组件也使用内置资源。
+- 订阅列表默认收起详情，保留节点数和同步操作。点订阅名称可查看节点变化、自动同步和节点过滤。
+- 在「检测 → 最近连接」查看经过内核的目标地址和出口，支持按直连、代理、淘宝或饿了么筛选。iOS 无法确认来源 App，共用域名仅供排查。
+- [下载 iOS v1.3.8](https://github.com/iabap/flyxmesh/releases/tag/ios-v1.3.8)。完整版和 HTTPS 精简版均需重新签名。无需升级面板或节点。
+
 ## FlyxMesh iOS v1.3.7
 
 2026-12-13

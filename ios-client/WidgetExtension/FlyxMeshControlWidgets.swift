@@ -9,7 +9,11 @@ struct FlyxMeshToggleControl: ControlWidget {
                 Label("FlyxMesh", systemImage: value.isConnected ? "bolt.shield.fill" : "shield")
                     .controlWidgetActionHint(value.isConnected ? "断开连接" : "连接代理")
             } valueLabel: { _ in
-                Text(value.label)
+                if value.isConnected {
+                    FlyxRouteLabel(name: value.label, size: 12)
+                } else {
+                    Text(value.label)
+                }
             }
             .tint(.blue)
         }
@@ -28,7 +32,7 @@ struct FlyxMeshToggleControl: ControlWidget {
         func currentValue() async throws -> Value {
             let (snapshot, _) = WidgetStore.load()
             let connected = snapshot?.effectiveState() == .running
-            let name = snapshot?.activeNodeName.map(WidgetStore.flaggedNodeName)
+            let name = snapshot?.activeNodeName
             return Value(isConnected: connected, label: connected ? name ?? "已连接" : "未连接")
         }
     }

@@ -52,7 +52,7 @@ if [[ "$https_only" == true ]]; then
 else
     for candidate in "$package_dir/FlyxCore.xcframework" "$package_dir/build/FlyxCore.xcframework"; do
         if [[ -f "$candidate/Info.plist" ]] &&
-            grep -Fq FlyxxrayReadTraffic "$candidate/ios-arm64/FlyxCore.framework/Headers/Flyxxray.objc.h" 2>/dev/null; then
+            grep -Fq FlyxxrayReadConnections "$candidate/ios-arm64/FlyxCore.framework/Headers/Flyxxray.objc.h" 2>/dev/null; then
             core_framework="$candidate"
             break
         fi

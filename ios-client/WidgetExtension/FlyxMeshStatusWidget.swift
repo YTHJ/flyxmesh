@@ -34,7 +34,7 @@ private struct StatusEntry: TimelineEntry {
 
     var nodeName: String {
         let name = connected ? snapshot?.activeNodeName ?? config.activeNodeName : config.activeNodeName
-        return name.map(WidgetStore.flaggedNodeName) ?? "未选择节点"
+        return name ?? "未选择节点"
     }
 
     var engine: String {
@@ -203,7 +203,7 @@ private struct StatusView: View {
                     .font(.system(size: 15, weight: .medium))
                     .widgetAccentable()
                 Text(entry.modeTitle).font(.system(size: 10, weight: .semibold))
-                Text(entry.nodeName)
+                FlyxRouteLabel(name: entry.nodeName, size: 8)
                     .font(.system(size: 8))
                     .lineLimit(1)
             }
@@ -250,7 +250,7 @@ private struct StatusView: View {
     }
 
     private var nodeName: some View {
-        Text(entry.nodeName)
+        FlyxRouteLabel(name: entry.nodeName)
             .font(.subheadline.weight(.semibold))
             .lineLimit(1)
             .frame(maxWidth: .infinity, alignment: .leading)

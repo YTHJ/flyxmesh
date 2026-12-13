@@ -2,6 +2,19 @@ import XCTest
 @testable import FlyxMeshKit
 
 final class CountryFlagTests: XCTestCase {
+    func testTaiwanAndRelayFlags() {
+        for name in ["台湾", "臺灣", "台灣", "臺北專線", "TW-01", "Taiwan", "🇹🇼 台湾丽萨"] {
+            XCTAssertEqual(CountryFlag.routeFlags(for: name), ["🇹🇼"], name)
+        }
+        for name in ["香港中转台湾 → 台湾丽萨", "🇭🇰 香港 → 🇹🇼 台北", "HK → SG → TW"] {
+            XCTAssertEqual(CountryFlag.routeFlags(for: name), ["🇭🇰", "🇹🇼"], name)
+        }
+        XCTAssertEqual(CountryFlag.routeFlags(for: "台湾 → 台北"), ["🇹🇼"])
+        XCTAssertEqual(CountryFlag.routeFlags(for: "入口 → 台湾"), ["🇹🇼"])
+        XCTAssertEqual(CountryFlag.routeFlags(for: "DIRECT"), ["🎯"])
+        XCTAssertEqual(CountryFlag.routeFlags(for: "network"), ["🌐"])
+    }
+
     func testChineseNodeNames() {
         let examples = [
             "日常-香港 0.5倍率": "🇭🇰",

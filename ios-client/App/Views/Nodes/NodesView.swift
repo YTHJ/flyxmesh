@@ -277,7 +277,7 @@ struct NodesView: View {
                         groupIcon(group)
                         VStack(alignment: .leading, spacing: 2) {
                             HStack(spacing: 5) {
-                                Text(group.name).font(.subheadline.weight(.semibold))
+                                Text(memberTitle(group.name)).font(.subheadline.weight(.semibold))
                                     .lineLimit(typeSize.isAccessibilitySize ? 2 : 1)
                                     .layoutPriority(1)
                                 if group.type != .selector {
@@ -289,8 +289,8 @@ struct NodesView: View {
                             }
                             memberLayout {
                                 HStack(spacing: 4) {
-                                    if let resolved {
-                                        FlyxFlagView(flag: CountryFlag.flag(for: resolved), size: 12)
+                                    if let name = resolved ?? current {
+                                        FlyxRouteFlags(flags: CountryFlag.routeFlags(for: name), size: 12)
                                             .accessibilityHidden(true)
                                     }
                                     Text(memberTitle(resolved ?? current))
@@ -339,7 +339,7 @@ struct NodesView: View {
         if name == "DIRECT" { return "直连" }
         if name == "REJECT" { return "拒绝" }
         let label = CountryFlag.unflaggedName(name)
-        return label.isEmpty ? name : label
+        return label.isEmpty ? (name.contains("🇹🇼") ? "台湾" : name) : label
     }
 
     private func groupProfiles(_ group: PolicyGroup, profiles: [String: ProxyProfile], groups: [String: PolicyGroup]) -> [ProxyProfile] {
@@ -407,7 +407,12 @@ struct NodesView: View {
 
     @ViewBuilder private func groupIcon(_ group: PolicyGroup) -> some View {
         let name = group.name.lowercased()
-        if let brand = ["gemini", "chatgpt", "claude", "youtube", "netflix", "github", "disney"].first(where: name.contains) {
+        let flag = CountryFlag.flag(for: group.name)
+        if flag != "🌐", flag != "🎯", flag != "🚫" {
+            FlyxFlagView(flag: flag, size: 21)
+                .frame(width: 35, height: 35)
+                .accessibilityHidden(true)
+        } else if let brand = ["gemini", "chatgpt", "claude", "youtube", "netflix", "github", "disney"].first(where: name.contains) {
             SiteBrandIcon(siteID: brand, size: 35)
         } else {
             let symbol = if name.contains("telegram") || name.contains("电报") { "paperplane.fill" }
@@ -467,14 +472,14 @@ struct NodesView: View {
     }
 
     private func tile(_ name: String, profile: ProxyProfile?, selected: Bool, showEndpoint: Bool) -> some View {
-        let flag = CountryFlag.flag(for: name)
-        let special = ["🎯", "🚫"].contains(flag)
+        let flags = CountryFlag.routeFlags(for: name)
+        let special = flags.contains("🎯") || flags.contains("🚫")
         let protocolName = profile?.protocolName.uppercased() ?? (special ? "规则" : "策略组")
         let latency = profile.flatMap { store.latencies[$0.id] }
         let bandwidth = profile.flatMap { store.bandwidths[$0.id] }
         return VStack(alignment: .leading, spacing: 5) {
             HStack(spacing: 4) {
-                FlyxFlagView(flag: flag, size: 16)
+                FlyxRouteFlags(flags: flags, size: 16)
                 Spacer(minLength: 2)
                 if let profile {
                     LatencyBadge(result: latency, testing: store.testingNodes.contains(profile.id))
