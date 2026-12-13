@@ -4,6 +4,14 @@
 
 面板、节点和客户端均在 [FlyxMesh 发布页](https://github.com/iabap/flyxmesh/releases)下载。3.11.1 及更早的面板版本可查阅 [FLYX 历史发布](https://github.com/kure29/flyx/releases)。
 
+## FlyxMesh iOS v1.3.7
+
+2026-12-13
+
+- 支持 ProMotion 的 iPhone 可由系统动态调节刷新率。实际帧率取决于设备、系统设置和当前负载。
+- 实时流量图单独刷新，减少标签栏和其他页面的重复更新。节点列表复用策略组索引，多节点对比按需加载选项。
+- [下载 iOS v1.3.7](https://github.com/iabap/flyxmesh/releases/tag/ios-v1.3.7)。完整版和 HTTPS 精简版均需重新签名。无需升级面板或节点。
+
 ## 3.12.2
 
 2026-12-13

@@ -3,10 +3,10 @@ import FlyxMeshKit
 import SwiftUI
 
 struct TrafficChart: View {
-    let samples: [TrafficSample]
-    let running: Bool
+    @Environment(AppStore.self) private var store
+    private var running: Bool { store.tunnel.isRunning }
 
-    private var display: [TrafficSample] { Array(samples.suffix(60)) }
+    private var display: ArraySlice<TrafficSample> { store.tunnel.samples.suffix(60) }
 
     private var domain: ClosedRange<Double> {
         0...max(1024, Double(display.map { max($0.uploadedBytes, $0.downloadedBytes) }.max() ?? 0) * 1.15)

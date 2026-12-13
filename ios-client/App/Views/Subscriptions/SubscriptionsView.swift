@@ -263,7 +263,7 @@ struct SubscriptionsView: View {
 
     private func applicationStatus(_ feed: SubscriptionFeed, active: Bool) -> String {
         guard active else { return "订阅未启用" }
-        let snapshot = store.tunnel.snapshot
+        let snapshot = store.tunnel.connectionStatus
         if snapshot.state == .starting { return "等待内核启动" }
         if snapshot.state == .failed { return "内核运行异常" }
         guard snapshot.state == .running else { return "启动代理后应用" }

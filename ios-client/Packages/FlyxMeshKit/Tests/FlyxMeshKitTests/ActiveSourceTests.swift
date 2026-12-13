@@ -2,6 +2,19 @@ import XCTest
 @testable import FlyxMeshKit
 
 final class ActiveSourceTests: XCTestCase {
+    func testScopedProfilesMatchFullFilterAcrossSources() {
+        var settings = config()
+        settings.feeds[0].excludeKeywords = ["香港"]
+        settings.feeds[1].excludeKeywords = ["狮城"]
+        for engine in [ProxyEngine.https, .mihomo, .singbox, .xray] {
+            let all = settings.profiles(for: engine)
+            for source in ["", "daily", "other"] {
+                settings.activeFeedID = source.isEmpty ? nil : source
+                XCTAssertEqual(settings.activeProfiles(for: engine), all.filter { $0.feed == source })
+            }
+        }
+    }
+
     private let home = PolicyGroup(name: "代理", type: .selector, members: ["日常-香港", "日常-狮城", "DIRECT"])
     private let gemini = PolicyGroup(name: "Gemini / Chat", type: .selector, members: ["代理", "日常-狮城", "REJECT"])
     private let automatic = PolicyGroup(name: "最快", type: .urltest, members: ["日常-香港", "日常-狮城"])

@@ -6,7 +6,7 @@ struct OverviewView: View {
     @Environment(AppStore.self) private var store
     @Environment(\.dynamicTypeSize) private var typeSize
 
-    private var snapshot: TunnelSnapshot { store.tunnel.snapshot }
+    private var snapshot: TunnelSnapshot.ConnectionStatus { store.tunnel.connectionStatus }
     private var feed: SubscriptionFeed? { store.config.activeFeed }
 
     var body: some View {
@@ -16,7 +16,7 @@ struct OverviewView: View {
             if store.hasAppUpdate, !store.updateDismissed, let info = store.updateInfo {
                 updateBanner(info)
             }
-            TrafficChart(samples: snapshot.samples, running: store.tunnel.isRunning)
+            TrafficChart()
             subscriptionCard
             runtimeCard
         }

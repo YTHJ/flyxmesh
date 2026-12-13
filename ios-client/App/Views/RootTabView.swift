@@ -25,9 +25,9 @@ struct RootTabView: View {
         .tint(FlyxTheme.accent)
         .foregroundStyle(FlyxTheme.textPrimary)
         .preferredColorScheme(store.config.theme.colorScheme)
-        .onChange(of: store.tunnel.snapshot.state) { store.invalidateExitDiagnostics() }
-        .onChange(of: store.tunnel.snapshot.activeNodeID) { store.invalidateExitDiagnostics() }
-        .onChange(of: store.tunnel.snapshot.activeNodeName) { store.invalidateExitDiagnostics() }
+        .onChange(of: store.tunnel.connectionStatus.state) { store.invalidateExitDiagnostics() }
+        .onChange(of: store.tunnel.connectionStatus.activeNodeID) { store.invalidateExitDiagnostics() }
+        .onChange(of: store.tunnel.connectionStatus.activeNodeName) { store.invalidateExitDiagnostics() }
         .alert(item: $store.notice) { notice in
             Alert(title: Text(notice.title), message: Text(notice.message), dismissButton: .default(Text("好")))
         }

@@ -3,6 +3,22 @@ import XCTest
 @testable import FlyxMeshKit
 
 final class StorageTests: XCTestCase {
+    func testConnectionStatusIgnoresTrafficButTracksRoutingChanges() {
+        var snapshot = TunnelSnapshot(state: .running)
+        let original = snapshot.connectionStatus
+        snapshot.updatedAt.addTimeInterval(1)
+        snapshot.samples = [TrafficSample(date: snapshot.updatedAt, uploadedBytes: 20, downloadedBytes: 60)]
+        XCTAssertEqual(snapshot.connectionStatus, original)
+        snapshot.policyMembers = ["Proxy": "Tokyo"]
+        XCTAssertNotEqual(snapshot.connectionStatus, original)
+        let routed = snapshot.connectionStatus
+        snapshot.activeNodeID = "node-2"
+        XCTAssertNotEqual(snapshot.connectionStatus, routed)
+        let switched = snapshot.connectionStatus
+        snapshot.state = .stopped
+        XCTAssertNotEqual(snapshot.connectionStatus, switched)
+    }
+
     func testParseProvisioningAppGroupsFromCMSWrappedPlist() throws {
         let groups = ["group.io.example.resigned", "group.io.example.extra"]
         XCTAssertEqual(try SharedStore.parseProvisioningAppGroups(from: provisioningProfile(groups)), groups)

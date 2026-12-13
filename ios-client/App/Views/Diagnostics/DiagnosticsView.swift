@@ -14,8 +14,6 @@ struct DiagnosticsView: View {
     @State private var selectedNodes: Set<String> = []
 
     private var targets: [SiteTarget] { SiteTarget.presets + [store.customSite].compactMap { $0 } }
-    private var engineNodes: [ProxyProfile] { store.config.activeProfiles }
-    private var matrixNodes: [ProxyProfile] { engineNodes.filter { selectedNodes.contains($0.id) } }
     private var matrixTargets: [SiteTarget] {
         SiteTarget.presets.filter { ["google", "chatgpt", "gemini", "claude", "netflix"].contains($0.id) }
     }
@@ -43,17 +41,18 @@ struct DiagnosticsView: View {
                 case .connections:
                     connections
                 case .matrix:
-                    matrixSelection
-                    if !store.matrixRows.isEmpty { matrix }
+                    let nodes = store.config.activeProfiles
+                    matrixSelection(nodes)
+                        .onChange(of: nodes.map(\.id), initial: true) { _, ids in
+                            if !selectedNodes.isSubset(of: ids) { selectedNodes.formIntersection(ids) }
+                        }
+                    if !store.matrixRows.isEmpty { matrix(nodes) }
                 }
             }
         }
         .navigationTitle("检测")
         .navigationBarTitleDisplayMode(.inline)
         .sheet(item: $detail) { QuickRuleSheet(detail: $0) }
-        .onChange(of: engineNodes.map(\.id)) {
-            selectedNodes.formIntersection(engineNodes.map(\.id))
-        }
         .onChange(of: store.exitInfo?.ip) { showIP = false }
         .onChange(of: store.tab) { if store.tab != .diagnostics { showIP = false } }
         .onChange(of: store.diagnosticsSection) { showIP = false }
@@ -367,8 +366,9 @@ struct DiagnosticsView: View {
         .accessibilityElement(children: .combine)
     }
 
-    private var matrixSelection: some View {
-        FlyxCard {
+    private func matrixSelection(_ engineNodes: [ProxyProfile]) -> some View {
+        let matrixNodes = engineNodes.filter { selectedNodes.contains($0.id) }
+        return FlyxCard {
             HStack {
                 FlyxSectionTitle("选择节点")
                 Spacer()
@@ -382,7 +382,7 @@ struct DiagnosticsView: View {
                     .font(.subheadline.weight(.semibold))
             } else {
                 ScrollView(.horizontal) {
-                    HStack(spacing: 6) {
+                    LazyHStack(spacing: 6) {
                         ForEach(engineNodes) { node in
                             FlyxChip(title: FlyxFlag.safeLabeledName(node.name), selected: selectedNodes.contains(node.id)) {
                                 if selectedNodes.contains(node.id) { selectedNodes.remove(node.id) }
@@ -419,8 +419,10 @@ struct DiagnosticsView: View {
         }
     }
 
-    private var matrix: some View {
-        FlyxCard(spacing: 10) {
+    private func matrix(_ engineNodes: [ProxyProfile]) -> some View {
+        let canSelect = store.activeGroup == nil
+        let activeID = canSelect ? store.activeProfile?.id : nil
+        return FlyxCard(spacing: 10) {
             FlyxSectionTitle("对比结果")
             ScrollView(.horizontal) {
                 Grid(alignment: .leading, horizontalSpacing: 12, verticalSpacing: 8) {
@@ -436,7 +438,7 @@ struct DiagnosticsView: View {
                             .frame(width: 83, alignment: .leading)
                             .accessibilityAddTraits(.isHeader)
                         }
-                        if store.activeGroup == nil { matrixHeading("当前节点", width: 78) }
+                        if canSelect { matrixHeading("当前节点", width: 78) }
                     }
                     ForEach(store.matrixRows) { row in
                         Divider().overlay(FlyxTheme.hairline)
@@ -453,10 +455,10 @@ struct DiagnosticsView: View {
                             ForEach(matrixTargets) { target in
                                 matrixCell(row.results.first(where: { $0.id == target.id }))
                             }
-                            if store.activeGroup == nil, let node = engineNodes.first(where: { $0.id == row.profileID }) {
-                                Button(store.activeProfile?.id == node.id ? "当前" : "设为当前") { store.selectNode(node) }
+                            if canSelect, let node = engineNodes.first(where: { $0.id == row.profileID }) {
+                                Button(activeID == node.id ? "当前" : "设为当前") { store.selectNode(node) }
                                     .font(.caption.weight(.semibold))
-                                    .disabled(store.activeProfile?.id == node.id)
+                                    .disabled(activeID == node.id)
                                     .frame(width: 78, alignment: .leading)
                             }
                         }

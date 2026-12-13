@@ -384,7 +384,7 @@ public struct AppConfig: Codable, Equatable, Sendable {
     }
 
     func activeProfile(for engine: ProxyEngine, feed: SubscriptionFeed?, sourceID: String) -> ProxyProfile? {
-        let candidates = profiles(for: engine, overriding: feed).filter { $0.feed == sourceID }
+        let candidates = profiles(for: engine, overriding: feed, sourceID: sourceID)
         if let selected = profiles.first(where: { $0.id == active && $0.feed == sourceID }) {
             if candidates.contains(where: { $0.id == selected.id }) { return selected }
             if let match = candidates.first(where: { $0.feed == selected.feed && $0.name == selected.name }) {
@@ -397,7 +397,7 @@ public struct AppConfig: Codable, Equatable, Sendable {
     public var activeProfiles: [ProxyProfile] { activeProfiles(for: engine) }
 
     public func activeProfiles(for engine: ProxyEngine) -> [ProxyProfile] {
-        profiles(for: engine).filter { $0.feed == (activeFeedID ?? "") }
+        profiles(for: engine, overriding: nil, sourceID: activeFeedID ?? "")
     }
 
     public mutating func activateFeed(_ id: String?) {
@@ -529,11 +529,15 @@ public struct AppConfig: Codable, Equatable, Sendable {
     }
 
     public func resolvedMember(in group: PolicyGroup, liveMembers: [String: String]) -> String? {
+        let groups = Dictionary(activePolicyGroups.map { ($0.name, $0) }, uniquingKeysWith: { first, _ in first })
+        return resolvedMember(in: group, liveMembers: liveMembers, groups: groups)
+    }
+
+    public func resolvedMember(in group: PolicyGroup, liveMembers: [String: String], groups: [String: PolicyGroup]) -> String? {
         var visited = Set<String>()
-        let groups = activePolicyGroups
         var name = group.name
         while visited.insert(name).inserted {
-            guard let group = groups.first(where: { $0.name == name }) else { return name }
+            guard let group = groups[name] else { return name }
             guard let member = selectedMember(in: group, liveMembers: liveMembers), !member.isEmpty else { return nil }
             name = member
         }
@@ -544,7 +548,7 @@ public struct AppConfig: Codable, Equatable, Sendable {
         profiles(for: engine, overriding: nil)
     }
 
-    func profiles(for engine: ProxyEngine, overriding feed: SubscriptionFeed?) -> [ProxyProfile] {
+    func profiles(for engine: ProxyEngine, overriding feed: SubscriptionFeed?, sourceID: String? = nil) -> [ProxyProfile] {
         let order: [String]
         switch engine {
         case .https: order = ["flyx", "clash", "singbox", "xray", "share"]
@@ -552,7 +556,7 @@ public struct AppConfig: Codable, Equatable, Sendable {
         case .singbox: order = ["singbox", "clash", "xray", "share", "flyx"]
         case .xray: order = ["xray", "share", "singbox", "clash", "flyx"]
         }
-        let compatible = profiles.filter { $0.isCompatible(with: engine) }
+        let compatible = profiles.filter { (sourceID == nil || $0.feed == sourceID) && $0.isCompatible(with: engine) }
         let rank = Dictionary(uniqueKeysWithValues: order.enumerated().map { ($0.element, $0.offset) })
         var preferred: [String: Int] = [:]
         for profile in compatible where !profile.feed.isEmpty {
@@ -561,7 +565,9 @@ public struct AppConfig: Codable, Equatable, Sendable {
         }
         let feeds = feed.map { override in self.feeds.filter { $0.id != override.id } + [override] } ?? self.feeds
         let excluded = feeds.reduce(into: [String: Set<String>]()) { result, feed in
-            if !feed.excludeKeywords.isEmpty { result[feed.id] = excludedNodeNames(in: feed) }
+            if (sourceID == nil || feed.id == sourceID) && !feed.excludeKeywords.isEmpty {
+                result[feed.id] = excludedNodeNames(in: feed)
+            }
         }
         return compatible.filter { profile in
             profile.feed.isEmpty || ((rank[profile.source] ?? order.count) == preferred[profile.feed]
@@ -593,7 +599,7 @@ public struct AppConfig: Codable, Equatable, Sendable {
         }
         let excluded = excludedNodeNames(in: feed)
         if engine == .xray {
-            let names = Set(profiles(for: .xray, overriding: feed).filter { $0.feed == feed.id }.map(\.name))
+            let names = Set(profiles(for: .xray, overriding: feed, sourceID: feed.id).map(\.name))
                 .union(["DIRECT", "REJECT", "REJECT-DROP", "COMPATIBLE", "PASS"])
             var supported = groups
             while true {

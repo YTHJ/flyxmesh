@@ -58,11 +58,11 @@
 | --- | --- | --- |
 | Windows 和 macOS | [v1.3.9](https://github.com/iabap/flyxmesh/releases/tag/client-v1.3.9) | Windows 选 `windows-amd64`，Apple 芯片选 `darwin-arm64`，Intel Mac 选 `darwin-amd64` |
 | Android | [v1.0.9](https://github.com/iabap/flyxmesh/releases/tag/android-v1.0.9) | ARM64 手机选 `arm64`，需要 x86_64 支持时选 `universal` |
-| iOS | [v1.3.6](https://github.com/iabap/flyxmesh/releases/tag/ios-v1.3.6) | iOS 17 及以上，安装前请按[签名说明](ios-client/README.md#打包-ipa-与全能签安装)重新签名 |
+| iOS | [v1.3.7](https://github.com/iabap/flyxmesh/releases/tag/ios-v1.3.7) | iOS 17 及以上，安装前请按[签名说明](ios-client/README.md#打包-ipa-与全能签安装)重新签名 |
 
 要使用 Mihomo、sing-box 或 Xray，请下载完整版。只用内置 HTTPS 时可选 `https-only`。各发布页均提供 `SHA256SUMS.txt`。
 
-本次修复了桌面端的拒绝兜底、Android 的规则集和链式代理、iOS 的 Xray 选点。移动端同步部分失败时会保留受影响的已有节点。详见[更新日志](doc/changelog.md)。
+iOS v1.3.7 已启用 ProMotion 支持，并减少流量更新和节点列表滚动时的重复计算。详见[更新日志](doc/changelog.md)。
 
 ## ✨ 核心特性
 

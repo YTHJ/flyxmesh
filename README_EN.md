@@ -58,11 +58,11 @@ Multi-entry tunnels now support optional Cloudflare DNS failover. Automatic inbo
 | --- | --- | --- |
 | Windows and macOS | [v1.3.9](https://github.com/iabap/flyxmesh/releases/tag/client-v1.3.9) | Choose `windows-amd64` for Windows, `darwin-arm64` for Apple silicon or `darwin-amd64` for Intel Macs. |
 | Android | [v1.0.9](https://github.com/iabap/flyxmesh/releases/tag/android-v1.0.9) | Choose `arm64` for ARM64 phones or `universal` for x86_64 support. |
-| iOS | [v1.3.6](https://github.com/iabap/flyxmesh/releases/tag/ios-v1.3.6) | Requires iOS 17 or later. [Sign the IPA and its extensions](ios-client/README.md#打包-ipa-与全能签安装) before installation. |
+| iOS | [v1.3.7](https://github.com/iabap/flyxmesh/releases/tag/ios-v1.3.7) | Requires iOS 17 or later. [Sign the IPA and its extensions](ios-client/README.md#打包-ipa-与全能签安装) before installation. |
 
 Choose the full package for Mihomo, sing-box or Xray, or `https-only` for the built-in HTTPS engine. Each release includes `SHA256SUMS.txt`.
 
-These versions fix the desktop reject fallback, Android rule sets and relay chains, and Xray node selection on iOS. Mobile clients keep existing nodes when a partial refresh fails to retrieve them. See the [changelog](doc/changelog.md).
+iOS v1.3.7 enables ProMotion support and reduces repeated work during traffic updates and node list scrolling. See the [changelog](doc/changelog.md).
 
 ## ✨ Key Features
 

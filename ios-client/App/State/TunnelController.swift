@@ -8,7 +8,15 @@ import NetworkExtension
 
 @MainActor @Observable
 final class TunnelController {
-    private(set) var snapshot = TunnelSnapshot()
+    private(set) var connectionStatus = TunnelSnapshot().connectionStatus
+    @ObservationIgnored private(set) var snapshot = TunnelSnapshot() {
+        didSet {
+            let next = snapshot.connectionStatus
+            if next != connectionStatus { connectionStatus = next }
+            if snapshot.samples != oldValue.samples { samples = snapshot.samples }
+        }
+    }
+    private(set) var samples: [TrafficSample] = []
     private(set) var recentConnections: [ConnectionRecord] = []
     private(set) var providerLogs: [LogEntry] = []
     private(set) var onDemand = false
@@ -27,8 +35,8 @@ final class TunnelController {
     @ObservationIgnored private var managerLoad: Task<Void, Never>?
     #endif
 
-    var isRunning: Bool { snapshot.state == .running }
-    var isBusy: Bool { snapshot.state == .starting || snapshot.state == .stopping }
+    var isRunning: Bool { connectionStatus.state == .running }
+    var isBusy: Bool { connectionStatus.state == .starting || connectionStatus.state == .stopping }
     var runtimeExists: Bool { isRunning || isBusy }
 
     init(shared: SharedStore?, logs: LogStore) {
@@ -197,7 +205,7 @@ final class TunnelController {
         updateSimulatorSnapshot(includeConnections: includeConnections)
         #else
         guard !operationInProgress, let connection = manager?.connection else { return }
-        updateStatus(connection.status)
+        if connection.status != .connected || !isRunning { updateStatus(connection.status) }
         guard connection.status == .connected else { return }
         let command: TunnelIPC.Request.Command = includeConnections ? .recentConnections : .status
         if let result = try? await send(.init(command: command, limit: includeConnections ? 80 : nil)),
@@ -205,10 +213,13 @@ final class TunnelController {
             if let current = result.snapshot, current.updatedAt >= snapshot.updatedAt || snapshot.startedAt == nil {
                 snapshot = current
             }
-            if let connections = result.connections { recentConnections = connections }
+            if let connections = result.connections, connections != recentConnections { recentConnections = connections }
+        } else if connection.status == .connected {
+            updateStatus(.connected)
         }
         if includeLogs, let result = try? await send(.init(command: .logs, limit: 150)) {
-            providerLogs = result.logs ?? []
+            let entries = result.logs ?? []
+            if entries != providerLogs { providerLogs = entries }
         }
         #endif
     }

@@ -103,8 +103,8 @@ final class AppStore {
 
     var activeGroup: PolicyGroup? { config.primaryPolicyGroup }
 
-    private var matchingSnapshot: TunnelSnapshot? {
-        let snapshot = tunnel.snapshot
+    private var matchingSnapshot: TunnelSnapshot.ConnectionStatus? {
+        let snapshot = tunnel.connectionStatus
         guard tunnel.isRunning, snapshot.activeFeedID == config.activeFeedID,
               snapshot.engine == config.engine, snapshot.mode == config.mode else { return nil }
         return snapshot
@@ -116,8 +116,8 @@ final class AppStore {
         config.selectedMember(in: group, liveMembers: livePolicyMembers)
     }
 
-    func resolvedMember(in group: PolicyGroup) -> String? {
-        config.resolvedMember(in: group, liveMembers: livePolicyMembers)
+    func resolvedMember(in group: PolicyGroup, groups: [String: PolicyGroup]) -> String? {
+        config.resolvedMember(in: group, liveMembers: livePolicyMembers, groups: groups)
     }
 
     var displayedNodeName: String? {
@@ -129,7 +129,8 @@ final class AppStore {
     var displayedProfile: ProxyProfile? {
         if config.mode == .direct { return nil }
         guard activeGroup != nil else { return activeProfile }
-        return config.activeProfiles.first { $0.name == displayedNodeName }
+        guard let name = displayedNodeName else { return nil }
+        return config.activeProfiles.first { $0.name == name }
     }
 
     var recentConnections: [ConnectionRecord] { connectionsPaused ? frozenConnections : tunnel.recentConnections }
@@ -177,7 +178,8 @@ final class AppStore {
             if isForeground {
                 await liveActivity.synchronize(snapshot, enabled: liveActivityEnabled)
             }
-            localLogs = logStore.entries
+            let entries = logStore.entries
+            if entries != localLogs { localLogs = entries }
             do { try await Task.sleep(for: .seconds(1)) }
             catch { break }
         }

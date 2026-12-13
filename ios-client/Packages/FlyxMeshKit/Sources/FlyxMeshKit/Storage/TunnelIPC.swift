@@ -4,6 +4,27 @@ import Foundation
 public struct TunnelSnapshot: Codable, Equatable, Sendable {
     public enum State: String, Codable, Sendable { case stopped, starting, running, stopping, failed }
 
+    public struct ConnectionStatus: Equatable, Sendable {
+        public let state: State
+        public let engine: ProxyEngine
+        public let mode: RoutingMode
+        public let activeNodeID: String?
+        public let activeNodeName: String?
+        public let activeFeedID: String?
+        public let activeFeedSyncedAt: Date?
+        public let policyMembers: [String: String]?
+        public let localProxyPort: UInt16?
+        public let startedAt: Date?
+        public let lastError: String?
+    }
+
+    public var connectionStatus: ConnectionStatus {
+        ConnectionStatus(state: state, engine: engine, mode: mode, activeNodeID: activeNodeID,
+                         activeNodeName: activeNodeName, activeFeedID: activeFeedID,
+                         activeFeedSyncedAt: activeFeedSyncedAt, policyMembers: policyMembers,
+                         localProxyPort: localProxyPort, startedAt: startedAt, lastError: lastError)
+    }
+
     public var state: State
     public var engine: ProxyEngine
     public var mode: RoutingMode

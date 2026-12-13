@@ -35,12 +35,14 @@ struct NodesView: View {
         Array(repeating: GridItem(.flexible(), spacing: 8), count: typeSize.isAccessibilitySize ? 1 : 2)
     }
     private var nodes: [ProxyProfile] { store.config.activeProfiles }
-    private var groups: [PolicyGroup] { store.config.activePolicyGroups }
     private var search: String { query.trimmingCharacters(in: .whitespacesAndNewlines) }
     private var reveal: Animation? { reduceMotion ? nil : .easeInOut(duration: 0.2) }
 
     var body: some View {
         let profiles = nodes
+        let groups = store.config.activePolicyGroups
+        let groupIndex = Dictionary(groups.map { ($0.name, $0) }, uniquingKeysWith: { first, _ in first })
+        let primary = store.config.primaryPolicyGroup(in: groups, feed: store.config.activeFeed)?.name
         let byName = profiles.reduce(into: [String: ProxyProfile]()) { nodes, profile in
             if nodes[profile.name] == nil { nodes[profile.name] = profile }
         }
@@ -73,7 +75,7 @@ struct NodesView: View {
                     nodeGrid(filtered, endpoints: false)
                 } else {
                     ForEach(visibleGroups, id: \.0.name) { group, members in
-                        groupCard(group, members: members, profiles: byName)
+                        groupCard(group, members: members, profiles: byName, groups: groupIndex, primary: primary)
                     }
                     if visibleGroups.isEmpty && filtered.isEmpty { emptyState(hasNodes: true) }
                     if !filtered.isEmpty { endpoints(filtered) }
@@ -203,6 +205,7 @@ struct NodesView: View {
     }
 
     private func matchesStatus(_ profile: ProxyProfile?) -> Bool {
+        guard status != .all else { return true }
         let result = profile.flatMap { store.latencies[$0.id] }
         switch status {
         case .all: return true
@@ -217,12 +220,12 @@ struct NodesView: View {
             guard let result = profile(value).flatMap({ store.latencies[$0.id] }), result.error == nil else { return Int.max }
             return result.latencyMS ?? Int.max
         }
-        return values.enumerated().sorted { first, second in
-            (key(first.element), first.offset) < (key(second.element), second.offset)
-        }.map(\.element)
+        let keys = values.map(key)
+        return values.indices.sorted { (keys[$0], $0) < (keys[$1], $1) }.map { values[$0] }
     }
 
     private func filteredNodes(_ profiles: [ProxyProfile]) -> [ProxyProfile] {
+        if search.isEmpty && status == .all { return sortedByLatency(profiles) { $0 } }
         let filtered = profiles.filter {
             matchesStatus($0) && [$0.name, $0.host, $0.protocolName, $0.lineType].contains(where: matches)
         }
@@ -230,6 +233,7 @@ struct NodesView: View {
     }
 
     private func filteredMembers(_ group: PolicyGroup, profiles: [String: ProxyProfile]) -> [String] {
+        if search.isEmpty && status == .all { return sortedByLatency(group.members) { profiles[$0] } }
         let groupMatches = matches(group.name)
         let filtered = group.members.filter { member in
             let profile = profiles[member]
@@ -253,12 +257,13 @@ struct NodesView: View {
         }
     }
 
-    private func groupCard(_ group: PolicyGroup, members: [String], profiles: [String: ProxyProfile]) -> some View {
-        let expanded = expansion[group.name] ?? (!search.isEmpty || status != .all || group.name == store.activeGroup?.name)
+    private func groupCard(_ group: PolicyGroup, members: [String], profiles: [String: ProxyProfile],
+                           groups: [String: PolicyGroup], primary: String?) -> some View {
+        let expanded = expansion[group.name] ?? (!search.isEmpty || status != .all || group.name == primary)
         let current = store.selectedMember(in: group)
-        let resolved = store.resolvedMember(in: group)
+        let resolved = store.resolvedMember(in: group, groups: groups)
         let currentProfile = resolved.flatMap { profiles[$0] }
-        let pingNodes = groupProfiles(group, profiles: profiles)
+        let pingNodes = groupProfiles(group, profiles: profiles, groups: groups)
         let memberLayout = typeSize.isAccessibilitySize
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: 3))
             : AnyLayout(HStackLayout(spacing: 4))
@@ -323,7 +328,7 @@ struct NodesView: View {
                 .accessibilityLabel("测速 · \(group.name)")
             }
             if expanded {
-                groupBody(group, members: members, profiles: profiles, current: current)
+                groupBody(group, members: members, profiles: profiles, groups: groups, current: current)
                     .padding(.top, 8)
             }
         }
@@ -337,21 +342,20 @@ struct NodesView: View {
         return label.isEmpty ? name : label
     }
 
-    private func groupProfiles(_ group: PolicyGroup, profiles: [String: ProxyProfile]) -> [ProxyProfile] {
-        let byName = groups.reduce(into: [String: PolicyGroup]()) { $0[$1.name] = $1 }
+    private func groupProfiles(_ group: PolicyGroup, profiles: [String: ProxyProfile], groups: [String: PolicyGroup]) -> [ProxyProfile] {
         var seen = Set<String>()
         var remaining = Array(group.members.reversed())
         var nodes: [ProxyProfile] = []
         while let member = remaining.popLast() {
             guard seen.insert(member).inserted else { continue }
-            if let nested = byName[member] { remaining.append(contentsOf: nested.members.reversed()) }
+            if let nested = groups[member] { remaining.append(contentsOf: nested.members.reversed()) }
             else if let profile = profiles[member] { nodes.append(profile) }
         }
         return nodes
     }
 
     @ViewBuilder private func groupBody(_ group: PolicyGroup, members: [String], profiles: [String: ProxyProfile],
-                                        current: String?) -> some View {
+                                        groups: [String: PolicyGroup], current: String?) -> some View {
         let limit = search.isEmpty && status == .all && !showAllMembers.contains(group.name) ? 24 : members.count
         if group.type == .urltest || group.type == .fallback {
             let automatic = store.config.groupSelections[group.name] == nil
@@ -384,8 +388,8 @@ struct NodesView: View {
                     .accessibilityIdentifier("nodes.member.\(group.name).\(member)")
                     .contextMenu {
                         if let profile { testActions(profile) }
-                        else if let nested = groups.first(where: { $0.name == member }) {
-                            Button("测速", systemImage: "timer") { store.testBatch(groupProfiles(nested, profiles: profiles)) }
+                        else if let nested = groups[member] {
+                            Button("测速", systemImage: "timer") { store.testBatch(groupProfiles(nested, profiles: profiles, groups: groups)) }
                                 .disabled(store.batchProgress != nil)
                         }
                     }
@@ -442,13 +446,14 @@ struct NodesView: View {
     }
 
     private func nodeGrid(_ profiles: [ProxyProfile], endpoints: Bool) -> some View {
-        LazyVGrid(columns: columns, spacing: 8) {
+        let activeID = endpoints ? nil : store.activeProfile?.id
+        return LazyVGrid(columns: columns, spacing: 8) {
             ForEach(profiles) { profile in
                 if endpoints {
                     tile(profile.name, profile: profile, selected: false, showEndpoint: true)
                         .contextMenu { rowActions(profile) }
                 } else {
-                    let selected = profile.id == store.activeProfile?.id
+                    let selected = profile.id == activeID
                     Button { store.selectNode(profile) } label: {
                         tile(profile.name, profile: profile, selected: selected, showEndpoint: true)
                     }
