@@ -12,9 +12,9 @@ export default defineConfig({
     logo: "/logo.png",
     nav: [
       { text: "指南", link: "/guide/getting-started" },
-      { text: "在线演示", link: "https://iabap.github.io/flyxmesh/demo/" },
+      { text: "在线演示", link: "https://ythj.github.io/flyxmesh/demo/" },
       { text: "更新日志", link: "/changelog" },
-      { text: "下载", link: "https://github.com/iabap/flyxmesh/releases" },
+      { text: "下载", link: "https://github.com/YTHJ/flyxmesh/releases" },
     ],
     sidebar: [
       {
@@ -73,13 +73,13 @@ export default defineConfig({
         text: "帮助",
         items: [
           { text: "常见问题", link: "/guide/faq" },
-          { text: "在线演示", link: "https://iabap.github.io/flyxmesh/demo/" },
+          { text: "在线演示", link: "https://ythj.github.io/flyxmesh/demo/" },
       { text: "更新日志", link: "/changelog" },
         ],
       },
     ],
     socialLinks: [
-      { icon: "github", link: "https://github.com/iabap/flyxmesh" },
+      { icon: "github", link: "https://github.com/YTHJ/flyxmesh" },
       { icon: "telegram", link: "https://t.me/flyx_chat" },
     ],
     search: { provider: "local" },
@@ -90,7 +90,7 @@ export default defineConfig({
     sidebarMenuLabel: "菜单",
     darkModeSwitchLabel: "外观",
     footer: {
-      message: "基于 GPLv3 发布 · 仅供学习研究使用",
+      message: "基于 GPLv3 发布 · 仅供学习研究使用 · 本备份镜像原项目：https://github.com/iabap/flyxmesh",
     },
   },
 });

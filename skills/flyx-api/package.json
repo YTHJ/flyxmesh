@@ -21,13 +21,13 @@
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/kure29/flyx.git",
+    "url": "git+https://github.com/YTHJ/flyxmesh.git",
     "directory": "skills/flyx-api"
   },
   "bugs": {
-    "url": "https://github.com/kure29/flyx/issues"
+    "url": "https://github.com/YTHJ/flyxmesh/issues"
   },
-  "homepage": "https://github.com/kure29/flyx/tree/main/skills/flyx-api#readme",
+  "homepage": "https://github.com/YTHJ/flyxmesh/tree/main/skills/flyx-api#readme",
   "publishConfig": {
     "access": "public",
     "registry": "https://registry.npmjs.org"

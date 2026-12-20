@@ -8,7 +8,7 @@ export LC_ALL=C
 
 
 # GitHub repo used for release downloads
-REPO="kure29/flyx"
+REPO="YTHJ/flyxmesh"
 
 # 固定版本号（Release 构建时自动填充，留空则获取最新版）
 PINNED_VERSION=""
@@ -350,7 +350,7 @@ get_container_compose_label() {
 
 # Other owners FLYX images were published under (briefly seren233, 3.9.0):
 # deployments that still pull from there are ours too.
-FLYX_LEGACY_IMAGE_OWNERS="seren233"
+FLYX_LEGACY_IMAGE_OWNERS="seren233 kure29 iabap"
 
 # Images of this project live under ghcr.io/<owner>/; flux-panel and FLVX
 # publish theirs elsewhere. One prefix per line, the current owner first.
@@ -1007,7 +1007,7 @@ EOF
     echo "🌐 访问地址: http://服务器IP:$FRONTEND_PORT"
   fi
   echo "📖 部署完成后请阅读下使用文档，求求了啊，不要上去就是一顿操作"
-  echo "📚 文档地址: https://kure29.github.io/flyx/guide/getting-started"
+  echo "📚 文档地址: https://ythj.github.io/flyxmesh/guide/getting-started"
   echo "💡 默认管理员账号: admin_user / admin_user"
   echo "⚠️  登录后请立即修改默认密码！"
 

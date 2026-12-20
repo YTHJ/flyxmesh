@@ -47,10 +47,10 @@ public struct AppUpdateInfo: Equatable, Sendable {
 }
 
 public struct UpdateService: Sendable {
-    public static let defaultManifestURL = URL(string: "https://github.com/iabap/flyxmesh/releases/download/updates-manifest/updates.json")!
-    public static let defaultAltStoreSourceURL = URL(string: "https://github.com/iabap/flyxmesh/releases/download/updates-manifest/altstore-source.json")!
-    public static let defaultReleasesAPIURL = URL(string: "https://api.github.com/repos/iabap/flyxmesh/releases?per_page=100")!
-    public static let defaultReleasesPageURL = URL(string: "https://github.com/iabap/flyxmesh/releases")!
+    public static let defaultManifestURL = URL(string: "https://github.com/YTHJ/flyxmesh/releases/download/updates-manifest/updates.json")!
+    public static let defaultAltStoreSourceURL = URL(string: "https://github.com/YTHJ/flyxmesh/releases/download/updates-manifest/altstore-source.json")!
+    public static let defaultReleasesAPIURL = URL(string: "https://api.github.com/repos/YTHJ/flyxmesh/releases?per_page=100")!
+    public static let defaultReleasesPageURL = URL(string: "https://github.com/YTHJ/flyxmesh/releases")!
 
     public init() {}
 

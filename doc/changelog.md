@@ -2,7 +2,7 @@
 
 每个版本的主要变化。**升级** 一行说明除了面板以外还要不要升级节点 agent；没写的只需升级面板，见 [升级](./guide/upgrade.md)。
 
-面板、节点和客户端均在 [FlyxMesh 发布页](https://github.com/iabap/flyxmesh/releases)下载。3.11.1 及更早的面板版本可查阅 [FLYX 历史发布](https://github.com/kure29/flyx/releases)。
+面板、节点和客户端均在 [FlyxMesh 发布页](https://github.com/YTHJ/flyxmesh/releases)下载。3.11.1 及更早的面板版本可查阅 [FLYX 历史发布](https://github.com/kure29/flyx/releases)。
 
 ## FlyxMesh iOS v1.3.8
 
@@ -11,7 +11,7 @@
 - 修复部分 iPhone 上台湾节点和策略组图标缺失的问题。香港中转台湾等线路可同时看到入口和出口图标，小组件也使用内置资源。
 - 订阅列表默认收起详情，保留节点数和同步操作。点订阅名称可查看节点变化、自动同步和节点过滤。
 - 在「检测 → 最近连接」查看经过内核的目标地址和出口，支持按直连、代理、淘宝或饿了么筛选。iOS 无法确认来源 App，共用域名仅供排查。
-- [下载 iOS v1.3.8](https://github.com/iabap/flyxmesh/releases/tag/ios-v1.3.8)。完整版和 HTTPS 精简版均需重新签名。无需升级面板或节点。
+- [下载 iOS v1.3.8](https://github.com/YTHJ/flyxmesh/releases/tag/ios-v1.3.8)。完整版和 HTTPS 精简版均需重新签名。无需升级面板或节点。
 
 ## FlyxMesh iOS v1.3.7
 
@@ -19,7 +19,7 @@
 
 - 支持 ProMotion 的 iPhone 可由系统动态调节刷新率。实际帧率取决于设备、系统设置和当前负载。
 - 实时流量图单独刷新，减少标签栏和其他页面的重复更新。节点列表复用策略组索引，多节点对比按需加载选项。
-- [下载 iOS v1.3.7](https://github.com/iabap/flyxmesh/releases/tag/ios-v1.3.7)。完整版和 HTTPS 精简版均需重新签名。无需升级面板或节点。
+- [下载 iOS v1.3.7](https://github.com/YTHJ/flyxmesh/releases/tag/ios-v1.3.7)。完整版和 HTTPS 精简版均需重新签名。无需升级面板或节点。
 
 ## 3.12.2
 
@@ -44,7 +44,7 @@
 
 - **手动选线** 使用 Xray 策略组时，后台断线切换不再覆盖手动选择。无策略组的单节点故障切换仍按原设置运行。如果此前的选择已经被覆盖，请重新选择一次。
 - **线路显示** 主窗口和托盘菜单补全台湾图标。中转线路分别显示入口和出口地区，策略组标明手动选择或跟随主组。
-- [下载 Windows 和 macOS 桌面端](https://github.com/iabap/flyxmesh/releases/tag/client-v1.3.9)。
+- [下载 Windows 和 macOS 桌面端](https://github.com/YTHJ/flyxmesh/releases/tag/client-v1.3.9)。
 
 ## 3.12.0
 
@@ -60,9 +60,9 @@
 
 2026-12-12
 
-- **[桌面端 v1.3.8](https://github.com/iabap/flyxmesh/releases/tag/client-v1.3.8)** 修复 HTTPS 和 Xray 将拒绝兜底按直连处理的问题。停用 sing-box 复合规则中的域名后，不会误拦截其他域名的同端口流量。收到损坏的分享链接时保留 Xray 缓存，备用出口变化时会重新加载引用它的自定义规则。
-- **[Android v1.0.9](https://github.com/iabap/flyxmesh/releases/tag/android-v1.0.9)** 保留 Mihomo 的原始规则、规则集与中转链。修复 sing-box 导入 Shadowsocks 与 ShadowTLS 组合节点时缺少出口，以及导入旧备份后 Xray 节点选择被锁定的问题。
-- **[iOS v1.3.6](https://github.com/iabap/flyxmesh/releases/tag/ios-v1.3.6)** 修复 Xray 默认出口为订阅策略组时，实际出口与界面选中节点不一致的问题。
+- **[桌面端 v1.3.8](https://github.com/YTHJ/flyxmesh/releases/tag/client-v1.3.8)** 修复 HTTPS 和 Xray 将拒绝兜底按直连处理的问题。停用 sing-box 复合规则中的域名后，不会误拦截其他域名的同端口流量。收到损坏的分享链接时保留 Xray 缓存，备用出口变化时会重新加载引用它的自定义规则。
+- **[Android v1.0.9](https://github.com/YTHJ/flyxmesh/releases/tag/android-v1.0.9)** 保留 Mihomo 的原始规则、规则集与中转链。修复 sing-box 导入 Shadowsocks 与 ShadowTLS 组合节点时缺少出口，以及导入旧备份后 Xray 节点选择被锁定的问题。
+- **[iOS v1.3.6](https://github.com/YTHJ/flyxmesh/releases/tag/ios-v1.3.6)** 修复 Xray 默认出口为订阅策略组时，实际出口与界面选中节点不一致的问题。
 - **订阅与备份** 过滤节点时会检查中转依赖。移动端刷新订阅时，若某种格式临时失败并影响已有节点，会保留上次可用的订阅并提示原因。导入桌面备份时，无法匹配的离线订阅设置会跳过，其余内容仍可恢复。
 - **检查更新** 清单缺失或已生成满 24 小时时，客户端会查询 GitHub 正式版，避免旧清单遮住新版。
 - **升级** 本次客户端修复只需更新相应的客户端。参见[下载与导入](./guide/subscription.md#flyxmesh)。

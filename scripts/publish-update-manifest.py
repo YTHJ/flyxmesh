@@ -17,7 +17,7 @@ import subprocess
 import sys
 import tempfile
 
-DEFAULT_REPO = "iabap/flyxmesh"
+DEFAULT_REPO = "YTHJ/flyxmesh"
 MANIFEST_TAG = "updates-manifest"
 SEMVER_RE = re.compile(r"^v?(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?$")
 

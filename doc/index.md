@@ -14,16 +14,16 @@ hero:
       link: /guide/getting-started
     - theme: alt
       text: 在线演示
-      link: https://iabap.github.io/flyxmesh/demo/
+      link: https://ythj.github.io/flyxmesh/demo/
     - theme: alt
       text: 下载 FlyxMesh 客户端
       link: /guide/subscription#flyxmesh
     - theme: alt
       text: 面板与节点 3.12.2
-      link: https://github.com/iabap/flyxmesh/releases/tag/3.12.2
+      link: https://github.com/YTHJ/flyxmesh/releases/tag/3.12.2
     - theme: alt
       text: GitHub
-      link: https://github.com/iabap/flyxmesh
+      link: https://github.com/YTHJ/flyxmesh
     - theme: alt
       text: Telegram 交流群
       link: https://t.me/flyx_chat

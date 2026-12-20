@@ -6,7 +6,7 @@
 
 请在面板升级后逐台更新节点 Agent 到 3.12.2，以获得流量采集、TCP 调优、多路复用重连和 TLS 握手修复。旧版 Agent 仍可连接。
 
-本仓库的[安装文件](https://github.com/iabap/flyxmesh/releases/tag/3.12.2)与镜像由 `iabap/flyxmesh` 发布。如果现有面板从其他仓库安装，请先核对部署目录、镜像来源和数据卷，避免将全新安装当作原地升级。
+本仓库的[安装文件](https://github.com/YTHJ/flyxmesh/releases/tag/3.12.2)由 `YTHJ/flyxmesh` 备份发布，Docker 镜像仍从 `ghcr.io/iabap/` 拉取。如果现有面板从其他仓库安装，请先核对部署目录、镜像来源和数据卷，避免将全新安装当作原地升级。
 
 ## FLYX 命名兼容
 
@@ -44,17 +44,17 @@ FLYX 3.4.0 之前和 flux-panel、FLVX 用的是同一套名字，所以安装�
 重新运行安装脚本，选 `2. 更新面板`。脚本会按运行中容器的标签找到部署目录（新安装默认为 `/opt/flyx-panel`）；找不到时，在部署目录（存放 `docker-compose.yml` 和 `.env` 的目录）里运行：
 
 ```bash
-curl -L https://github.com/iabap/flyxmesh/releases/latest/download/panel_install.sh -o panel_install.sh && chmod +x panel_install.sh && ./panel_install.sh
+curl -L https://github.com/YTHJ/flyxmesh/releases/latest/download/panel_install.sh -o panel_install.sh && chmod +x panel_install.sh && ./panel_install.sh
 ```
 
 数据会保留，更新前会自动备份到部署目录的 `backups/`。
 
 ## 指定版本
 
-到 [Releases](https://github.com/iabap/flyxmesh/releases) 复制对应版本的命令，例如：
+到 [Releases](https://github.com/YTHJ/flyxmesh/releases) 复制对应版本的命令，例如：
 
 ```bash
-curl -L https://github.com/iabap/flyxmesh/releases/download/3.12.2/panel_install.sh -o panel_install.sh && chmod +x panel_install.sh && ./panel_install.sh
+curl -L https://github.com/YTHJ/flyxmesh/releases/download/3.12.2/panel_install.sh -o panel_install.sh && chmod +x panel_install.sh && ./panel_install.sh
 ```
 
 ## agent 升级
@@ -88,7 +88,7 @@ curl -L https://github.com/iabap/flyxmesh/releases/download/3.12.2/panel_install
 
 ## 发布仓库是私有仓库
 
-自己 fork 后把仓库设为私有时，GitHub 不再对外提供 Release 文件和镜像，面板内升级、服务器安装和 agent 升级都会失败。给面板配置一个令牌即可恢复（本仓库 iabap/flyxmesh 是公开的，不需要这一步）：
+自己 fork 后把仓库设为私有时，GitHub 不再对外提供 Release 文件和镜像，面板内升级、服务器安装和 agent 升级都会失败。给面板配置一个令牌即可恢复（本仓库 YTHJ/flyxmesh 是公开的，不需要这一步）：
 
 1. 在 GitHub **Settings** → **Developer settings** → **Personal access tokens (classic)** 新建令牌，勾选 `repo`；面板内升级还要拉取私有镜像，再勾选 `read:packages`。
 2. 在面板部署目录的 `.env` 里加一行 `GITHUB_TOKEN=令牌`，然后 `docker compose up -d` 重建后端（旧版 `docker-compose.yml` 需要在 `backend.environment` 里加上 `GITHUB_TOKEN: ${GITHUB_TOKEN:-}`，见 [常见问题](./faq.md)）。令牌只在面板服务器上，不会显示在网页里，也不会进入备份。

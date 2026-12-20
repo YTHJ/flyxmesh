@@ -19,7 +19,7 @@ android {
         versionName = providers.gradleProperty("flyxVersion").orElse("1.0.0").get()
         versionCode = providers.gradleProperty("flyxVersionCode").orElse("1").get().toInt()
         val manifestUrl = providers.gradleProperty("flyxUpdateManifestUrl")
-            .orElse("https://github.com/iabap/flyxmesh/releases/download/updates-manifest/updates.json").get()
+            .orElse("https://github.com/YTHJ/flyxmesh/releases/download/updates-manifest/updates.json").get()
         buildConfigField("String", "UPDATE_MANIFEST_URL", "\"$manifestUrl\"")
     }
     flavorDimensions += "engine"

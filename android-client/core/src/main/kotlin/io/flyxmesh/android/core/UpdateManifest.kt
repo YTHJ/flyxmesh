@@ -16,9 +16,9 @@ data class AppUpdateInfo(
 )
 
 object UpdateManifestParser {
-    const val DEFAULT_MANIFEST_URL = "https://github.com/iabap/flyxmesh/releases/download/updates-manifest/updates.json"
-    const val DEFAULT_RELEASES_API = "https://api.github.com/repos/iabap/flyxmesh/releases?per_page=100"
-    const val DEFAULT_RELEASES_PAGE = "https://github.com/iabap/flyxmesh/releases"
+    const val DEFAULT_MANIFEST_URL = "https://github.com/YTHJ/flyxmesh/releases/download/updates-manifest/updates.json"
+    const val DEFAULT_RELEASES_API = "https://api.github.com/repos/YTHJ/flyxmesh/releases?per_page=100"
+    const val DEFAULT_RELEASES_PAGE = "https://github.com/YTHJ/flyxmesh/releases"
 
     private val semver = Regex("""^[vV]?(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?""")
 

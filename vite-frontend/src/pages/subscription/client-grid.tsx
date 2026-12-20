@@ -173,7 +173,7 @@ function PxLocalExport({ link, name }: { link: string; name: string }) {
         </Button>
         <a
           className="text-primary underline underline-offset-2"
-          href="https://github.com/iabap/flyxmesh/releases"
+          href="https://github.com/YTHJ/flyxmesh/releases"
           rel="noreferrer"
           target="_blank"
         >

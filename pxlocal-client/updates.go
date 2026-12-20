@@ -13,7 +13,7 @@ import (
 
 // Release builds can point update checks at the repository that published them.
 var (
-	releaseRepository = "iabap/flyxmesh"
+	releaseRepository = "YTHJ/flyxmesh"
 	updateManifestURL = "https://github.com/" + releaseRepository + "/releases/download/updates-manifest/updates.json"
 )
 

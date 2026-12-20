@@ -8,8 +8,8 @@
 
 在一个面板里统一管理服务器、多内核节点、中转线路、订阅分发与轻量多用户。
 
-[![Release](https://img.shields.io/github/v/release/iabap/flyxmesh?style=flat-square&color=111827)](https://github.com/iabap/flyxmesh/releases)
-[![License](https://img.shields.io/github/license/iabap/flyxmesh?style=flat-square&color=2563eb)](LICENSE)
+[![Release](https://img.shields.io/github/v/release/YTHJ/flyxmesh?style=flat-square&color=111827)](https://github.com/YTHJ/flyxmesh/releases)
+[![License](https://img.shields.io/github/license/YTHJ/flyxmesh?style=flat-square&color=2563eb)](LICENSE)
 [![Go](https://img.shields.io/badge/Go-1.25-00ADD8?style=flat-square&logo=go&logoColor=white)](go-backend/go.mod)
 [![React](https://img.shields.io/badge/React-Vite%20%2B%20Tailwind-61DAFB?style=flat-square&logo=react&logoColor=111827)](vite-frontend/package.json)
 [![Telegram 频道](https://img.shields.io/badge/Telegram-更新频道-26A5E4?style=flat-square&logo=telegram&logoColor=white)](https://t.me/flyx_notify)
@@ -17,7 +17,7 @@
 
 **简体中文** · [English](README_EN.md)
 
-[🚀 在线演示（支持管理员/用户双视角）](https://iabap.github.io/flyxmesh/demo/) · [📖 使用文档](https://iabap.github.io/flyxmesh/) · [⚡ 快速上手](https://iabap.github.io/flyxmesh/guide/getting-started) · [📦 下载发布](https://github.com/iabap/flyxmesh/releases)
+[🚀 在线演示（支持管理员/用户双视角）](https://ythj.github.io/flyxmesh/demo/) · [📖 使用文档](https://ythj.github.io/flyxmesh/) · [⚡ 快速上手](https://ythj.github.io/flyxmesh/guide/getting-started) · [📦 下载发布](https://github.com/YTHJ/flyxmesh/releases)
 
 <br />
 
@@ -48,7 +48,7 @@
 
 ## 面板和节点 3.12.2
 
-[下载 3.12.2](https://github.com/iabap/flyxmesh/releases/tag/3.12.2) · [安装指南](https://iabap.github.io/flyxmesh/guide/install) · [升级指南](https://iabap.github.io/flyxmesh/guide/upgrade)
+[下载 3.12.2](https://github.com/YTHJ/flyxmesh/releases/tag/3.12.2) · [安装指南](https://ythj.github.io/flyxmesh/guide/install) · [升级指南](https://ythj.github.io/flyxmesh/guide/upgrade)
 
 多入口隧道可启用 Cloudflare DNS 故障切换，自动分配入站端口时遵循服务器端口范围。Mihomo 订阅支持 VLESS XHTTP 和 Snell v1–v6。请同步更新节点 Agent，以获得流量采集、多路复用重连和 TLS 握手修复。
 
@@ -56,9 +56,9 @@
 
 | 平台 | 正式版 | 选择安装包 |
 | --- | --- | --- |
-| Windows 和 macOS | [v1.3.9](https://github.com/iabap/flyxmesh/releases/tag/client-v1.3.9) | Windows 选 `windows-amd64`，Apple 芯片选 `darwin-arm64`，Intel Mac 选 `darwin-amd64` |
-| Android | [v1.0.9](https://github.com/iabap/flyxmesh/releases/tag/android-v1.0.9) | ARM64 手机选 `arm64`，需要 x86_64 支持时选 `universal` |
-| iOS | [v1.3.8](https://github.com/iabap/flyxmesh/releases/tag/ios-v1.3.8) | iOS 17 及以上，安装前请按[签名说明](ios-client/README.md#打包-ipa-与全能签安装)重新签名 |
+| Windows 和 macOS | [v1.3.9](https://github.com/YTHJ/flyxmesh/releases/tag/client-v1.3.9) | Windows 选 `windows-amd64`，Apple 芯片选 `darwin-arm64`，Intel Mac 选 `darwin-amd64` |
+| Android | [v1.0.9](https://github.com/YTHJ/flyxmesh/releases/tag/android-v1.0.9) | ARM64 手机选 `arm64`，需要 x86_64 支持时选 `universal` |
+| iOS | [v1.3.8](https://github.com/YTHJ/flyxmesh/releases/tag/ios-v1.3.8) | iOS 17 及以上，安装前请按[签名说明](ios-client/README.md#打包-ipa-与全能签安装)重新签名 |
 
 要使用 Mihomo、sing-box 或 Xray，请下载完整版。只用内置 HTTPS 时可选 `https-only`。各发布页均提供 `SHA256SUMS.txt`。
 
@@ -95,12 +95,12 @@ iOS v1.3.8 可在「检测 → 最近连接」查看直连和代理出口，压�
 ### 1. 安装面板（需要 Docker）
 
 ```bash
-curl -L https://github.com/iabap/flyxmesh/releases/latest/download/panel_install.sh -o panel_install.sh && chmod +x panel_install.sh && ./panel_install.sh
+curl -L https://github.com/YTHJ/flyxmesh/releases/latest/download/panel_install.sh -o panel_install.sh && chmod +x panel_install.sh && ./panel_install.sh
 ```
 
 选择 `1. 安装面板`，安装完成后访问 `http://<服务器IP>:6366`：
 - 默认账号：`admin_user` / `admin_user`（首次登录会引导修改用户名与密码）
-- 自 3.11.1 起，安装末尾可为自己的域名配置 HTTPS，使用 Caddy 自动申请和续期证书，或提供自有证书。已有面板可通过脚本的 `5. 配置 / 管理 HTTPS` 开启。[安装指南](https://iabap.github.io/flyxmesh/guide/install)
+- 自 3.11.1 起，安装末尾可为自己的域名配置 HTTPS，使用 Caddy 自动申请和续期证书，或提供自有证书。已有面板可通过脚本的 `5. 配置 / 管理 HTTPS` 开启。[安装指南](https://ythj.github.io/flyxmesh/guide/install)
 - 后续可在面板 **设置 → 系统与升级** 中检查更新并一键升级
 
 ### 2. 接入服务器（Node Agent）
@@ -109,17 +109,17 @@ curl -L https://github.com/iabap/flyxmesh/releases/latest/download/panel_install
 
 ### 3. 在线体验
 
-无需安装，直接打开 **[FLYX 在线演示](https://iabap.github.io/flyxmesh/demo/)** —— 演示站支持右下角一键切换 **管理员 / 普通用户** 视角与 **中英文界面**（数据为浏览器端示例，刷新即还原）。
+无需安装，直接打开 **[FLYX 在线演示](https://ythj.github.io/flyxmesh/demo/)** —— 演示站支持右下角一键切换 **管理员 / 普通用户** 视角与 **中英文界面**（数据为浏览器端示例，刷新即还原）。
 
 ---
 
 ## 📚 文档导航
 
-完整文档见 **[使用文档](https://iabap.github.io/flyxmesh/)**：
+完整文档见 **[使用文档](https://ythj.github.io/flyxmesh/)**：
 
-- 入门：[基本概念](https://iabap.github.io/flyxmesh/guide/concepts) · [快速上手](https://iabap.github.io/flyxmesh/guide/getting-started) · [安装面板](https://iabap.github.io/flyxmesh/guide/install) · [安装 Agent](https://iabap.github.io/flyxmesh/guide/agent) · [服务器设置](https://iabap.github.io/flyxmesh/guide/servers) · [升级指南](https://iabap.github.io/flyxmesh/guide/upgrade)
-- 节点与中转：[内核与协议](https://iabap.github.io/flyxmesh/guide/kernels) · [新建入站](https://iabap.github.io/flyxmesh/guide/nodes) · [导入节点](https://iabap.github.io/flyxmesh/guide/import) · [对接中转](https://iabap.github.io/flyxmesh/guide/relay) · [延迟与回程](https://iabap.github.io/flyxmesh/guide/latency)
-- 订阅与运维：[订阅与节点组](https://iabap.github.io/flyxmesh/guide/subscription) · [凭据与流量限额](https://iabap.github.io/flyxmesh/guide/subscription-users) · [公开状态页](https://iabap.github.io/flyxmesh/guide/status-page) · [通知与备份](https://iabap.github.io/flyxmesh/guide/backup) · [常见问题](https://iabap.github.io/flyxmesh/guide/faq)
+- 入门：[基本概念](https://ythj.github.io/flyxmesh/guide/concepts) · [快速上手](https://ythj.github.io/flyxmesh/guide/getting-started) · [安装面板](https://ythj.github.io/flyxmesh/guide/install) · [安装 Agent](https://ythj.github.io/flyxmesh/guide/agent) · [服务器设置](https://ythj.github.io/flyxmesh/guide/servers) · [升级指南](https://ythj.github.io/flyxmesh/guide/upgrade)
+- 节点与中转：[内核与协议](https://ythj.github.io/flyxmesh/guide/kernels) · [新建入站](https://ythj.github.io/flyxmesh/guide/nodes) · [导入节点](https://ythj.github.io/flyxmesh/guide/import) · [对接中转](https://ythj.github.io/flyxmesh/guide/relay) · [延迟与回程](https://ythj.github.io/flyxmesh/guide/latency)
+- 订阅与运维：[订阅与节点组](https://ythj.github.io/flyxmesh/guide/subscription) · [凭据与流量限额](https://ythj.github.io/flyxmesh/guide/subscription-users) · [公开状态页](https://ythj.github.io/flyxmesh/guide/status-page) · [通知与备份](https://ythj.github.io/flyxmesh/guide/backup) · [常见问题](https://ythj.github.io/flyxmesh/guide/faq)
 
 ---
 
@@ -156,3 +156,11 @@ curl -L https://github.com/iabap/flyxmesh/releases/latest/download/panel_install
 | **BNB (BEP20)** | `0x736f077bb3717b467d3da1576828dd6cbe089015` |
 | **TRC20** | `TWjh5CRZ2qe1NxzPgHWkwLA9zgMUfjijpH` |
 | **Polygon** | `0x736f077bb3717b467d3da1576828dd6cbe089015` |
+
+---
+
+## 📦 备份说明
+
+本仓库是 [FLYX / FlyxMesh 原项目](https://github.com/iabap/flyxmesh) 的完整备份镜像（含源码、Release 与 Docker 镜像存档），仅用于存档与备援，并非官方仓库。原项目地址：**https://github.com/iabap/flyxmesh**。
+
+本仓库中的安装与下载地址已指向本备份仓库；Docker 镜像仍从原项目的 `ghcr.io/iabap/` 拉取。项目版权与署名归原作者所有。

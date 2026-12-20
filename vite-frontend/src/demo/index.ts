@@ -299,7 +299,7 @@ async function answer(config: InternalAxiosRequestConfig) {
       code: 0,
       msg: "操作成功",
       data: {
-        script: `curl -L https://github.com/iabap/flyxmesh/releases/download/${version}/install.sh -o ./install.sh && chmod +x ./install.sh && VERSION=${version} ./install.sh -a ${addr} -s ${secret}`,
+        script: `curl -L https://github.com/YTHJ/flyxmesh/releases/download/${version}/install.sh -o ./install.sh && chmod +x ./install.sh && VERSION=${version} ./install.sh -a ${addr} -s ${secret}`,
         docker: makeDocker(false),
         dockerPrivileged: makeDocker(true),
         dockerCompose: makeCompose(false),

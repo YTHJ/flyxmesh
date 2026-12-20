@@ -228,7 +228,7 @@ private struct AboutView: View {
             }
             FlyxCard {
                 FlyxSectionTitle("开源许可")
-                Link("FlyxMesh · GPL-3.0", destination: URL(string: "https://github.com/iabap/flyxmesh/blob/HEAD/LICENSE")!)
+                Link("FlyxMesh · GPL-3.0", destination: URL(string: "https://github.com/YTHJ/flyxmesh/blob/HEAD/LICENSE")!)
                 Link("sing-box / Libbox · GPL-3.0", destination: URL(string: "https://github.com/SagerNet/sing-box/blob/v1.14.7/LICENSE")!)
             }
         }
