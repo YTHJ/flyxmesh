@@ -145,20 +145,6 @@ curl -L https://github.com/YTHJ/flyxmesh/releases/latest/download/panel_install.
 
 ---
 
-## ⭐ 支持项目（USDT）
-
-感谢 [@AEFSX](https://github.com/AEFSX) 为 FLYX 赞助一台服务器。
-
-如果 FLYX 对你有帮助，欢迎点一颗 ⭐ Star 或请作者喝杯咖啡：
-
-| 网络 | 地址 |
-| --- | --- |
-| **BNB (BEP20)** | `0x736f077bb3717b467d3da1576828dd6cbe089015` |
-| **TRC20** | `TWjh5CRZ2qe1NxzPgHWkwLA9zgMUfjijpH` |
-| **Polygon** | `0x736f077bb3717b467d3da1576828dd6cbe089015` |
-
----
-
 ## 📦 备份说明
 
 本仓库是 [FLYX / FlyxMesh 原项目](https://github.com/iabap/flyxmesh) 的完整备份镜像（含源码、Release 与 Docker 镜像存档），仅用于存档与备援，并非官方仓库。原项目地址：**https://github.com/iabap/flyxmesh**。

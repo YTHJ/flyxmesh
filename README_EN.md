@@ -135,18 +135,6 @@ Thanks to [Vultr](https://www.vultr.com/) for providing cloud infrastructure cre
 
 ---
 
-## ⭐ Support the Project (USDT)
-
-Thank you to [@AEFSX](https://github.com/AEFSX) for donating a server to FLYX.
-
-| Network | Address |
-| --- | --- |
-| **BNB (BEP20)** | `0x736f077bb3717b467d3da1576828dd6cbe089015` |
-| **TRC20** | `TWjh5CRZ2qe1NxzPgHWkwLA9zgMUfjijpH` |
-| **Polygon** | `0x736f077bb3717b467d3da1576828dd6cbe089015` |
-
----
-
 ## 📦 Backup Notice
 
 This repository is a complete backup mirror of the original [FLYX / FlyxMesh project](https://github.com/iabap/flyxmesh) (source code, releases, and Docker image archives), maintained for archival and disaster recovery only. It is not the official repository. Original project: **https://github.com/iabap/flyxmesh**.
