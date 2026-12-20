@@ -45,6 +45,11 @@ jobs:
               echo "::error::版本号必须以数字开头，例如 3.0.0"
               exit 1
             fi
+            # 3.12.1 和 latest 属于并行项目 YTHJ/flyx，禁止从本仓库覆盖
+            if [[ "$VERSION" == "3.12.1" || "$VERSION" == "latest" ]]; then
+              echo "::error::版本号 $VERSION 属于 YTHJ/flyx，不能从 YTHJ/flyxmesh 推送"
+              exit 1
+            fi
             echo "🏷️ Release version: $VERSION"
             echo "version=$VERSION" >> $GITHUB_OUTPUT
             echo "is_tag=true" >> $GITHUB_OUTPUT
@@ -207,8 +212,6 @@ jobs:
             --label org.opencontainers.image.revision=${{ github.sha }} \
             --build-arg VERSION=${VERSION} \
             --push \
-            -t ${{ env.REGISTRY }}/${OWNER}/flyx-agent:latest \
-            -t ${{ env.REGISTRY }}/${OWNER}/flux-agent:latest \
             -t ${{ env.REGISTRY }}/${OWNER}/flyx-agent:${VERSION} \
             -t ${{ env.REGISTRY }}/${OWNER}/flux-agent:${VERSION} \
             ./go-gost/docker
@@ -252,8 +255,6 @@ jobs:
             --label org.opencontainers.image.source=https://github.com/${{ github.repository }} \
             --label org.opencontainers.image.revision=${{ github.sha }} \
             --push \
-            -t ${{ env.REGISTRY }}/${OWNER}/flyx-panel-frontend:latest \
-            -t ${{ env.REGISTRY }}/${OWNER}/vite-frontend:latest \
             -t ${{ env.REGISTRY }}/${OWNER}/flyx-panel-frontend:${VERSION} \
             -t ${{ env.REGISTRY }}/${OWNER}/vite-frontend:${VERSION} \
             ./vite-frontend
@@ -308,8 +309,6 @@ jobs:
             --label org.opencontainers.image.revision=${{ github.sha }} \
             --build-arg GITHUB_REPO=${{ github.repository }} \
             --push \
-            -t ${{ env.REGISTRY }}/${OWNER}/flyx-panel-backend:latest \
-            -t ${{ env.REGISTRY }}/${OWNER}/flux-panel-backend:latest \
             -t ${{ env.REGISTRY }}/${OWNER}/flyx-panel-backend:${VERSION} \
             -t ${{ env.REGISTRY }}/${OWNER}/flux-panel-backend:${VERSION} \
             -f go-backend/Dockerfile \
