@@ -1,0 +1,14 @@
+9f9191de28221f94448b0126bb7519d12d14b27b423b58ac4b5af39ed14c540a  archives/flyx-panel-frontend-latest.oci.tar
+dd3ff01ac7f50a69f8aeb62f827a2bd07935f709f84c8751682a7b13ab6c875a  archives/flyx-panel-frontend-3.12.0.oci.tar
+03ee17cce84b82ee557f722297f268eb4417521824b96c99eac286248237ca18  archives/flyx-panel-frontend-3.12.1.oci.tar
+9f9191de28221f94448b0126bb7519d12d14b27b423b58ac4b5af39ed14c540a  archives/flyx-panel-frontend-3.12.2.oci.tar
+c545a729fbd235540a45d1d4a57a6369ee21ce31d50ca29c2ecd863ce07ad16a  archives/flyx-panel-backend-latest.oci.tar
+b787439a6751fead3fd7cdf9574217adba25b4a3c1b256291c7c8b0f0181eb0c  archives/flyx-panel-backend-3.12.0.oci.tar
+42e3422531faededd1fdd4efb1fc3ad593e4e5c0b7b9a6952f446776a8aefc2d  archives/flyx-panel-backend-3.12.1.oci.tar
+c545a729fbd235540a45d1d4a57a6369ee21ce31d50ca29c2ecd863ce07ad16a  archives/flyx-panel-backend-3.12.2.oci.tar
+a66cd10f08061cb3a3b2ff2442746fe2828b050842648dab57fee1e045579274  archives/flyx-agent-latest.oci.tar
+d31ae98105077c0e8ce9cf98680a0c2c1f65c22e00ab9add4fc6526f8f5165c4  archives/flyx-agent-3.12.0.oci.tar
+f5a40fed771ae83786a54cf21e749bfc42d6e8bed22ff1ddbff6e750dcdbe775  archives/flyx-agent-3.12.1.oci.tar
+a66cd10f08061cb3a3b2ff2442746fe2828b050842648dab57fee1e045579274  archives/flyx-agent-3.12.2.oci.tar
+78e8851166ee0a2b1b3c58ec2a34a41783dc80fdd7763cc998acfa7ad84f589b  docker-manifest.json
+a265b9e24f5e6c6412dbb60c02c75c627ce93e011d09aa089844cc5b659e9d07  docker-indexes-and-attestations.tar.gz
