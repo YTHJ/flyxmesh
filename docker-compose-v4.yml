@@ -2,7 +2,7 @@
 # New installations write explicit FLYX resource names into .env.
 services:
   backend:
-    image: ghcr.io/ythj/flyx-panel-backend:${FLYX_VERSION:-${FLUX_VERSION:-latest}}
+    image: ghcr.io/ythj/flyx-panel-backend:${FLYX_VERSION:-${FLUX_VERSION:-3.12.2}}
     container_name: ${PANEL_BACKEND_CONTAINER:-flux-panel-backend}
     restart: unless-stopped
     logging:
@@ -66,7 +66,7 @@ services:
       start_period: 20s
 
   frontend:
-    image: ghcr.io/ythj/flyx-panel-frontend:${FLYX_VERSION:-${FLUX_VERSION:-latest}}
+    image: ghcr.io/ythj/flyx-panel-frontend:${FLYX_VERSION:-${FLUX_VERSION:-3.12.2}}
     container_name: ${PANEL_FRONTEND_CONTAINER:-vite-frontend}
     restart: unless-stopped
     logging:
