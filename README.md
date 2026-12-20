@@ -163,4 +163,4 @@ curl -L https://github.com/YTHJ/flyxmesh/releases/latest/download/panel_install.
 
 本仓库是 [FLYX / FlyxMesh 原项目](https://github.com/iabap/flyxmesh) 的完整备份镜像（含源码、Release 与 Docker 镜像存档），仅用于存档与备援，并非官方仓库。原项目地址：**https://github.com/iabap/flyxmesh**。
 
-本仓库中的安装与下载地址已指向本备份仓库；Docker 镜像仍从原项目的 `ghcr.io/iabap/` 拉取。项目版权与署名归原作者所有。
+本仓库中的安装、下载与 Docker 镜像地址（`ghcr.io/ythj/`）均已指向本备份仓库，原项目镜像为 `ghcr.io/iabap/`。项目版权与署名归原作者所有。

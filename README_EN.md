@@ -151,4 +151,4 @@ Thank you to [@AEFSX](https://github.com/AEFSX) for donating a server to FLYX.
 
 This repository is a complete backup mirror of the original [FLYX / FlyxMesh project](https://github.com/iabap/flyxmesh) (source code, releases, and Docker image archives), maintained for archival and disaster recovery only. It is not the official repository. Original project: **https://github.com/iabap/flyxmesh**.
 
-Installation and download links in this repository point to this backup repository; Docker images are still pulled from the original project's `ghcr.io/iabap/`. All copyright and attribution belong to the original authors.
+Installation, download, and Docker image links in this repository (`ghcr.io/ythj/`) point to this backup repository; the original project's images are at `ghcr.io/iabap/`. All copyright and attribution belong to the original authors.

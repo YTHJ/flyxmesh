@@ -22,7 +22,7 @@ docker run -d --name flyx-agent \
   --restart unless-stopped --network host --cap-add NET_ADMIN \
   -v /etc/flyx-agent:/etc/flyx-agent \
   -e FLYX_AGENT_ADDR=<面板地址> -e FLYX_AGENT_SECRET=<密钥> \
-  ghcr.io/iabap/flyx-agent:<版本>
+  ghcr.io/ythj/flyx-agent:<版本>
 ```
 
 - `--network host`：转发和入站要按需监听任意端口，必须用宿主机网络

@@ -6,7 +6,7 @@
 
 请在面板升级后逐台更新节点 Agent 到 3.12.2，以获得流量采集、TCP 调优、多路复用重连和 TLS 握手修复。旧版 Agent 仍可连接。
 
-本仓库的[安装文件](https://github.com/YTHJ/flyxmesh/releases/tag/3.12.2)由 `YTHJ/flyxmesh` 备份发布，Docker 镜像仍从 `ghcr.io/iabap/` 拉取。如果现有面板从其他仓库安装，请先核对部署目录、镜像来源和数据卷，避免将全新安装当作原地升级。
+本仓库的[安装文件](https://github.com/YTHJ/flyxmesh/releases/tag/3.12.2)与 Docker 镜像（`ghcr.io/ythj/`）由 `YTHJ/flyxmesh` 备份发布，原项目镜像为 `ghcr.io/iabap/`。如果现有面板从其他仓库安装，请先核对部署目录、镜像来源和数据卷，避免将全新安装当作原地升级。
 
 ## FLYX 命名兼容
 
@@ -24,9 +24,9 @@
 
 FLYX 3.4.0 之前和 flux-panel、FLVX 用的是同一套名字，所以安装脚本只在确认是 FLYX 自己的旧安装时才沿用旧名字，其他面板的安装不会被接管、改写或删除：
 
-- **面板**：已有的 `flux-panel-backend` 容器只有镜像来自 `ghcr.io/iabap/`（或 3.9.0 发布时短暂使用的 `ghcr.io/seren233/`）时才当作 FLYX 的旧部署；新安装默认放在 `/opt/flyx-panel`（可用 `PANEL_DEPLOY_DIR` 指定），不会覆盖 `/root` 里其他面板的 `.env` 和 `docker-compose.yml`。默认端口 `6366` / `6365` 被占用时，脚本会建议下一个空闲端口。更新、卸载、迁移 PostgreSQL 只处理 FLYX 的部署
+- **面板**：已有的 `flux-panel-backend` 容器只有镜像来自 `ghcr.io/ythj/`、`ghcr.io/iabap/`（或更早的 `ghcr.io/kure29/`、`ghcr.io/seren233/`）时才当作 FLYX 的旧部署；新安装默认放在 `/opt/flyx-panel`（可用 `PANEL_DEPLOY_DIR` 指定），不会覆盖 `/root` 里其他面板的 `.env` 和 `docker-compose.yml`。默认端口 `6366` / `6365` 被占用时，脚本会建议下一个空闲端口。更新、卸载、迁移 PostgreSQL 只处理 FLYX 的部署
 - **节点脚本安装**：`/etc/flux_agent` 只有 `config.json` 里的面板地址和本次安装的一致时才当作 FLYX 的旧节点，否则新装到 `/etc/flyx-agent`，两个 agent 各自运行；交互菜单里没有面板地址，更新或卸载前会先询问。脚本也不再删除 flux-panel 原版的 `gost.service` 和 `/usr/local/bin/gost`
-- **节点 Docker 安装**：已有的 `flux_agent` 容器只有镜像来自 `ghcr.io/iabap/`（或 3.9.0 发布时短暂使用的 `ghcr.io/seren233/`）时才会被替换
+- **节点 Docker 安装**：已有的 `flux_agent` 容器只有镜像来自 `ghcr.io/ythj/`、`ghcr.io/iabap/`（或更早的 `ghcr.io/kure29/`、`ghcr.io/seren233/`）时才会被替换
 - **nftables 转发**：FLVX 也用 `flvx` 表，新添加的服务器不会读写它
 
 两个面板的 agent 共用宿主机网络，同一个端口只能给其中一个面板的转发使用。

@@ -451,11 +451,12 @@ type nodeInstallCommands struct {
 }
 
 // legacyImageOwners are other owners FLYX images were published under (the
-// repository was briefly under seren233 for 3.9.0): agents running one are ours.
-var legacyImageOwners = []string{"seren233"}
+// repository was briefly under seren233 for 3.9.0, and under kure29/iabap
+// before this backup): agents running one are ours.
+var legacyImageOwners = []string{"seren233", "kure29", "iabap"}
 
 // flyxImagePattern is a shell case pattern matching this project's images:
-// "ghcr.io/<owner>/*|ghcr.io/seren233/*".
+// "ghcr.io/<owner>/*|ghcr.io/seren233/*|ghcr.io/kure29/*|ghcr.io/iabap/*".
 func flyxImagePattern(owner string) string {
 	patterns := []string{"ghcr.io/" + owner + "/*"}
 	for _, legacy := range legacyImageOwners {

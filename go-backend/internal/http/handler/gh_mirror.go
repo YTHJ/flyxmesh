@@ -63,7 +63,7 @@ func ghMirrorRepos() map[string]bool {
 }
 
 // legacyGithubRepos are other names this project's repository has had.
-var legacyGithubRepos = []string{"seren233/flyx"}
+var legacyGithubRepos = []string{"seren233/flyx", "iabap/flyxmesh"}
 
 var ghMirrorSegment = regexp.MustCompile(`^[A-Za-z0-9._-]+$`)
 
